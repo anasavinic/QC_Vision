@@ -8,9 +8,11 @@ from cleaning import clean_dataframe, validate_columns
 
 
 from columns import (
+    COL_DU_CODE,
     COL_QTD_PENDENCIA_CORRIGIDA,
     COL_QTD_PENDENCIAS,
     COL_QTD_REJEITADOS,
+    COL_SITE_ID,
     COL_TEMPO,
 )
 
@@ -22,6 +24,8 @@ def _extra() -> dict:
         COL_QTD_PENDENCIAS: 1,
         COL_QTD_REJEITADOS: 1,
         COL_QTD_PENDENCIA_CORRIGIDA: 0,
+        COL_SITE_ID: "SITE-001",
+        COL_DU_CODE: "DU-001",
     }
 
 
@@ -160,15 +164,21 @@ def main() -> None:
     print("analistas no resultado:", cleaned["Analista BRQC"].tolist())
 
     assert r["rows_in"] == 10
-    assert r["rows_out"] == 4
-    assert set(cleaned["Analista BRQC"]) == {"Ana", "Eva", "Gus", "Hal"}
+    # Removidos: VIVO, Cancelado, Cancelar, workflow vazio, hoje, QC-EHS, Acceptance = 7
+    # Mantidos: Ana (QC-TE), Gus (QC-Acceptance), Hal (QC-TE) = 3
+    assert r["rows_out"] == 3
+    assert set(cleaned["Analista BRQC"]) == {"Ana", "Gus", "Hal"}
     assert len(r["processing_items"]) == 1
     assert r["processing_items"][0]["Analista BRQC"] == "Gus"
-    assert "--" in r["unrecognized"].get("Trigger Cancelamento", {})
-    assert "QC-EHS" in r["unrecognized"].get("Tipo de QC", {})
+    assert "DU Code" in r["processing_items"][0]
+    assert r["unrecognized"] == {}
+    tipo_rule = next(
+        x for x in r["removals_by_rule"] if "Tipo de QC inválido" in x["name"]
+    )
+    assert tipo_rule["removed"] == 2  # QC-EHS + Acceptance
     assert r["tipo_qc_counts"].get("QC-TE") == 2
-    assert r["tipo_qc_counts"].get("Acceptance") == 1
     assert r["tipo_qc_counts"].get("QC-Acceptance") == 1
+    assert "Acceptance" not in r["tipo_qc_counts"]
     assert r["workflow_closed_count"] == 1
     print("\nOK — todos os asserts passaram.")
 

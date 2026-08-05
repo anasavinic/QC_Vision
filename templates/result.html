@@ -122,34 +122,6 @@
     </table>
   </div>
 
-  {# ---- Valores desconhecidos ---- #}
-  <h2 class="h5">Valores desconhecidos</h2>
-  {% if report.unrecognized %}
-    {% for coluna, valores in report.unrecognized.items() %}
-    <h3 class="h6 mt-3">{{ coluna }}</h3>
-    <div class="table-responsive mb-2">
-      <table class="table table-sm table-bordered bg-white" style="max-width: 28rem;">
-        <thead class="table-light">
-          <tr>
-            <th>Valor</th>
-            <th class="text-end" style="width: 6rem;">Qtd</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for valor, qtd in valores.items() %}
-          <tr>
-            <td><code>{{ valor }}</code></td>
-            <td class="text-end">{{ qtd }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% endfor %}
-  {% else %}
-  <p class="text-muted mb-4">Nenhum valor desconhecido encontrado.</p>
-  {% endif %}
-
   {# ---- Amostras de Tempo problemático ---- #}
   {% if report.tempo_empty_items %}
   <h2 class="h5 mt-4">Amostra — Tempo vazio</h2>

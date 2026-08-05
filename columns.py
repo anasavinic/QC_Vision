@@ -27,6 +27,41 @@ COL_QTD_PENDENCIAS = "Qtd de Pendências"
 COL_QTD_REJEITADOS = "Qtd de itens Rejeitados"
 # ATENÇÃO: na planilha real NÃO há acento em "pendencia" (coluna AH).
 COL_QTD_PENDENCIA_CORRIGIDA = "Qtd de itens com pendencia corrigida"
+COL_SITE_ID = "Site ID"
+COL_DU_CODE = "DU Code"
+
+# Colunas exibidas nos alertas da tela de validação (ordem de apresentação)
+ALERT_COLS_TEMPO_VAZIO: list[str] = [
+    COL_SITE_ID,
+    COL_ANALISTA_BRQC,
+    COL_DU_CODE,
+    COL_TIPO_QC,
+    COL_WORKFLOW_STATUS,
+    COL_TEMPO,
+    COL_DIA_HORARIO_ANALISE,
+    COL_STATUS_ANALISE,
+]
+
+ALERT_COLS_TEMPO_ABAIXO: list[str] = [
+    COL_ANALISTA_BRQC,
+    COL_DU_CODE,
+    COL_TIPO_QC,
+    COL_WORKFLOW_STATUS,
+    COL_TEMPO,
+    COL_DIA_HORARIO_ANALISE,
+    COL_STATUS_ANALISE,
+]
+
+ALERT_COLS_PROCESSING: list[str] = [
+    COL_KA,
+    COL_DU_CODE,
+    COL_TRIGGER_CANCELAMENTO,
+    COL_WORKFLOW_STATUS,
+    COL_TIPO_QC,
+    COL_DIA_HORARIO_ANALISE,
+    COL_STATUS_ANALISE,
+    COL_ANALISTA_BRQC,
+]
 
 # Lista usada na validação de presença (ordem estável para mensagens de erro)
 REQUIRED_COLUMNS: list[str] = [

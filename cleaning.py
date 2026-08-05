@@ -16,10 +16,9 @@ from typing import Any, Callable
 import pandas as pd
 
 from columns import (
-    COL_ANALISTA_BRQC,
+    ALERT_COLS_PROCESSING,
     COL_DIA_HORARIO_ANALISE,
     COL_KA,
-    COL_STATUS_ANALISE,
     COL_TIPO_QC,
     COL_TRIGGER_CANCELAMENTO,
     COL_WORKFLOW_STATUS,
@@ -42,12 +41,10 @@ __all__ = [
     "CLEANING_RULES",
 ]
 
-# Sinônimos de Tipo de QC que entram no resultado final
-# (chave normalizada -> rótulo canônico no relatório)
+# Valores válidos de Tipo de QC (chave = strip+lower; valor = rótulo canônico)
 TIPO_QC_ACEITOS = {
     "qc-te": "QC-TE",
     "qc-acceptance": "QC-Acceptance",
-    "acceptance": "Acceptance",  # equivalente a QC-Acceptance, contado à parte
 }
 
 
@@ -170,23 +167,13 @@ def _action_trigger_cancelamento(
     Trigger Cancelamento:
     - vazio → mantém
     - cancelado / cancelar → remove
-    - qualquer outro valor → mantém e registra em 'não reconhecidos'
+    - qualquer outro valor não vazio → mantém (sem alerta de desconhecido)
     """
     col = rule["column"]
     remove_values = {normalize_text(v) for v in rule.get("remove_values", [])}
 
     norm = df[col].map(normalize_text)
     to_remove = norm.isin(remove_values)
-
-    # Valores não vazios e não reconhecidos (não estão na lista de remoção)
-    unrecognized_mask = (~to_remove) & (norm != "")
-    if unrecognized_mask.any():
-        # Conta pelo texto original (strip) para facilitar revisão
-        originals = df.loc[unrecognized_mask, col].map(
-            lambda v: "" if pd.isna(v) else str(v).strip()
-        )
-        for val, cnt in originals.value_counts().items():
-            report.add_unrecognized(col, val if val else "(vazio após strip)", int(cnt))
 
     removed = int(to_remove.sum())
     report.add_removal(rule["name"], removed)
@@ -202,7 +189,7 @@ def _action_workflow_status(
     - Processing → mantém no DF e copia para lista de alerta
     - Closed → mantém (igual Completed), mas loga contagem separada
     - Completed → mantém
-    - outros → mantém e registra em 'não reconhecidos' (para revisão)
+    - outros → mantém (sem alerta de desconhecido)
     """
     col = rule["column"]
     norm = df[col].map(normalize_text)
@@ -216,19 +203,7 @@ def _action_workflow_status(
     # Processing → alerta (não remove do resultado principal)
     processing_mask = norm == "processing"
     if processing_mask.any():
-        cols_alerta = [
-            c
-            for c in (
-                COL_KA,
-                COL_TRIGGER_CANCELAMENTO,
-                COL_WORKFLOW_STATUS,
-                COL_TIPO_QC,
-                COL_DIA_HORARIO_ANALISE,
-                COL_STATUS_ANALISE,
-                COL_ANALISTA_BRQC,
-            )
-            if c in df.columns
-        ]
+        cols_alerta = [c for c in ALERT_COLS_PROCESSING if c in df.columns]
         report.processing_items = df.loc[processing_mask, cols_alerta].to_dict(
             orient="records"
         )
@@ -236,16 +211,6 @@ def _action_workflow_status(
     # Closed / Completed — contagens separadas
     report.workflow_closed_count = int((norm == "closed").sum())
     report.workflow_completed_count = int((norm == "completed").sum())
-
-    # Valores fora do conjunto conhecido → logar (não remover por enquanto)
-    known = {"processing", "closed", "completed"}
-    other_mask = ~norm.isin(known)
-    if other_mask.any():
-        originals = df.loc[other_mask, col].map(
-            lambda v: "" if pd.isna(v) else str(v).strip()
-        )
-        for val, cnt in originals.value_counts().items():
-            report.add_unrecognized(col, val, int(cnt))
 
     report.add_removal(
         rule["name"],
@@ -279,9 +244,10 @@ def _action_remove_today(
 
 def _action_tipo_qc(df: pd.DataFrame, rule: dict, report: CleaningReport) -> pd.DataFrame:
     """
-    Tipo de QC:
-    - Mantém QC-TE, QC-Acceptance e Acceptance (contado cada um à parte)
-    - Qualquer outro valor → remove e registra em 'não reconhecidos'
+    Tipo de QC (filtro obrigatório no DF final):
+    - Mantém apenas QC-TE e QC-Acceptance (após strip + lower: qc-te, qc-acceptance)
+    - Acceptance (sem prefixo), QA, QC-EHS, QC_TE, vazios e typos → exclui
+    - Conta só no relatório de limpeza; sem alerta de desconhecido
     """
     col = rule["column"]
     mapping: dict[str, str] = rule.get("accepted_map", TIPO_QC_ACEITOS)
@@ -293,16 +259,7 @@ def _action_tipo_qc(df: pd.DataFrame, rule: dict, report: CleaningReport) -> pd.
     kept_labels = norm[keep_mask].map(mapping)
     report.tipo_qc_counts = Counter(kept_labels.tolist())
 
-    # Outros → unrecognized + remoção
-    drop_mask = ~keep_mask
-    if drop_mask.any():
-        originals = df.loc[drop_mask, col].map(
-            lambda v: "(vazio)" if is_empty(v) else str(v).strip()
-        )
-        for val, cnt in originals.value_counts().items():
-            report.add_unrecognized(col, val, int(cnt))
-
-    removed = int(drop_mask.sum())
+    removed = int((~keep_mask).sum())
     details = ", ".join(f"{k}: {v}" for k, v in sorted(report.tipo_qc_counts.items()))
     report.add_removal(
         rule["name"],
@@ -356,7 +313,7 @@ CLEANING_RULES: list[dict] = [
         "action": "remove_today",
     },
     {
-        "name": "Filtrar Tipo de QC",
+        "name": "Linhas removidas por Tipo de QC inválido",
         "column": COL_TIPO_QC,
         "enabled": True,
         "action": "tipo_qc",

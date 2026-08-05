@@ -7,9 +7,11 @@ import pandas as pd
 from cleaning import clean_dataframe
 from columns import (
     COL_ANALISTA_BRQC,
+    COL_DU_CODE,
     COL_QTD_PENDENCIA_CORRIGIDA,
     COL_QTD_PENDENCIAS,
     COL_QTD_REJEITADOS,
+    COL_SITE_ID,
     COL_TEMPO,
     COL_TRIGGER_CANCELAMENTO,
     COL_WORKFLOW_STATUS,
@@ -35,6 +37,8 @@ def _base_row(**overrides):
         COL_QTD_PENDENCIAS: 2,
         COL_QTD_REJEITADOS: 1,
         COL_QTD_PENDENCIA_CORRIGIDA: 1,
+        COL_SITE_ID: "SITE-100",
+        COL_DU_CODE: "DU-100",
     }
     row.update(overrides)
     return row
@@ -106,13 +110,20 @@ def test_gate_blocks_tempo_and_processing():
     assert gate.tempo_empty_count == 1
     assert gate.processing_count == 1
     assert len(gate.blocking_reasons) >= 3
+    # Colunas pedidas nos alertas
+    assert COL_SITE_ID in gate.tempo_empty_items[0]
+    assert COL_ANALISTA_BRQC in gate.tempo_empty_items[0]
+    assert COL_DU_CODE in gate.tempo_empty_items[0]
+    assert COL_DU_CODE in gate.tempo_below_min_items[0]
+    assert COL_DU_CODE in creport.processing_items[0]
 
     payload = build_result_payload(creport, gate)
     assert payload["is_valid"] is False
     assert payload["auto_fixed_count"] == 0
 
 
-def test_gate_blocks_unrecognized_trigger():
+def test_trigger_unknown_does_not_block():
+    """Trigger '--' permanece no DF e NÃO bloqueia (sem alerta de desconhecido)."""
     df = pd.DataFrame(
         [
             _base_row(
@@ -126,8 +137,32 @@ def test_gate_blocks_unrecognized_trigger():
     )
     cleaned, creport = clean_dataframe(df)
     _, gate = validate_and_enrich(cleaned, creport)
-    assert gate.is_valid is False
-    assert COL_TRIGGER_CANCELAMENTO in gate.unrecognized
+    assert len(cleaned) == 1
+    assert creport.unrecognized == {}
+    assert gate.is_valid is True
+
+
+def test_tipo_qc_invalid_only_counts_as_removal():
+    df = pd.DataFrame(
+        [
+            _base_row(**{COL_ANALISTA_BRQC: "Ok", "Tipo de QC": "QC-TE"}),
+            _base_row(**{COL_ANALISTA_BRQC: "Ok2", "Tipo de QC": "QC-Acceptance"}),
+            _base_row(**{COL_ANALISTA_BRQC: "Bad", "Tipo de QC": "Acceptance"}),
+            _base_row(**{COL_ANALISTA_BRQC: "Bad2", "Tipo de QC": "QC-EHS"}),
+            _base_row(**{COL_ANALISTA_BRQC: "Bad3", "Tipo de QC": "QC_TE"}),
+            _base_row(**{COL_ANALISTA_BRQC: "Bad4", "Tipo de QC": ""}),
+        ]
+    )
+    cleaned, creport = clean_dataframe(df)
+    _, gate = validate_and_enrich(cleaned, creport)
+    assert set(cleaned[COL_ANALISTA_BRQC]) == {"Ok", "Ok2"}
+    assert creport.unrecognized == {}
+    assert gate.is_valid is True
+    tipo_rule = next(
+        x for x in creport.removals_by_rule if "Tipo de QC inválido" in x["name"]
+    )
+    assert tipo_rule["removed"] == 4
+    assert creport.tipo_qc_counts == {"QC-TE": 1, "QC-Acceptance": 1}
 
 
 def main() -> None:
@@ -137,8 +172,10 @@ def main() -> None:
     print("auto_fix + gate OK")
     test_gate_blocks_tempo_and_processing()
     print("bloqueios tempo/processing OK")
-    test_gate_blocks_unrecognized_trigger()
-    print("bloqueio unrecognized OK")
+    test_trigger_unknown_does_not_block()
+    print("trigger unknown não bloqueia OK")
+    test_tipo_qc_invalid_only_counts_as_removal()
+    print("tipo QC inválido só remoção OK")
     print("\nOK — validação completa.")
 
 

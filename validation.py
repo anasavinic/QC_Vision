@@ -16,15 +16,12 @@ import pandas as pd
 
 from cleaning import CleaningReport, _json_safe_records, is_empty, normalize_text
 from columns import (
-    COL_ANALISTA_BRQC,
-    COL_DIA_HORARIO_ANALISE,
+    ALERT_COLS_TEMPO_ABAIXO,
+    ALERT_COLS_TEMPO_VAZIO,
     COL_QTD_PENDENCIA_CORRIGIDA,
     COL_QTD_PENDENCIAS,
     COL_QTD_REJEITADOS,
-    COL_STATUS_ANALISE,
     COL_TEMPO,
-    COL_TIPO_QC,
-    COL_TRIGGER_CANCELAMENTO,
     COL_WORKFLOW_STATUS,
 )
 
@@ -35,13 +32,6 @@ COL_PEND_CORRIGIDA = COL_QTD_PENDENCIA_CORRIGIDA
 
 # Tempo mínimo aceitável para análise
 TEMPO_MINIMO = timedelta(minutes=3)
-
-# Colunas cujo "não reconhecido" na limpeza bloqueia o Quality Gate
-BLOCKING_UNRECOGNIZED_COLUMNS = (
-    COL_TRIGGER_CANCELAMENTO,
-    COL_WORKFLOW_STATUS,
-    COL_TIPO_QC,
-)
 
 
 # ---------------------------------------------------------------------------
@@ -193,7 +183,6 @@ class ValidationResult:
     processing_count: int = 0
     tempo_below_min_count: int = 0
     tempo_empty_count: int = 0
-    unrecognized: dict[str, dict[str, int]] = field(default_factory=dict)
     # Detalhes opcionais para a tela (registros afetados, sanitizados)
     tempo_below_min_items: list[dict] = field(default_factory=list)
     tempo_empty_items: list[dict] = field(default_factory=list)
@@ -209,7 +198,6 @@ class ValidationResult:
             "processing_count": int(self.processing_count),
             "tempo_below_min_count": int(self.tempo_below_min_count),
             "tempo_empty_count": int(self.tempo_empty_count),
-            "unrecognized": self.unrecognized,
             "tempo_below_min_items": _json_safe_records(self.tempo_below_min_items),
             "tempo_empty_items": _json_safe_records(self.tempo_empty_items),
             "blocking_reasons": list(self.blocking_reasons),
@@ -217,22 +205,12 @@ class ValidationResult:
         }
 
 
-def _sample_rows(df: pd.DataFrame, mask: pd.Series, limit: int = 50) -> list[dict]:
+def _sample_rows(
+    df: pd.DataFrame, mask: pd.Series, columns: list[str], limit: int = 50
+) -> list[dict]:
     """Amostra de linhas problemáticas para exibir na tela (sem Timedelta)."""
-    cols = [
-        c
-        for c in (
-            COL_ANALISTA_BRQC,
-            COL_TIPO_QC,
-            COL_WORKFLOW_STATUS,
-            COL_TEMPO,
-            COL_DIA_HORARIO_ANALISE,
-            COL_STATUS_ANALISE,
-        )
-        if c in df.columns
-    ]
+    cols = [c for c in columns if c in df.columns]
     subset = df.loc[mask, cols].head(limit)
-    # Não inclui Tempo_td (timedelta) na serialização
     return subset.to_dict(orient="records")
 
 
@@ -248,7 +226,8 @@ def run_quality_gate(
     - Processing
     - Tempo < 3 minutos
     - Tempo vazio
-    - Valores desconhecidos (Trigger, Workflow, Tipo de QC)
+
+    Tipo de QC inválido já foi excluído na limpeza (só conta como remoção).
     """
     result = ValidationResult(auto_fixed_count=auto_fixed_count)
 
@@ -268,10 +247,11 @@ def run_quality_gate(
         df = convert_tempo_column(df)
 
     empty_tempo = df["Tempo_td"].isna()
-    # Também trata texto original vazio como vazio (parse já retorna None)
     result.tempo_empty_count = int(empty_tempo.sum())
     if result.tempo_empty_count > 0:
-        result.tempo_empty_items = _sample_rows(df, empty_tempo)
+        result.tempo_empty_items = _sample_rows(
+            df, empty_tempo, ALERT_COLS_TEMPO_VAZIO
+        )
         result.blocking_reasons.append(
             f"{result.tempo_empty_count} análise(s) com Tempo vazio"
         )
@@ -279,20 +259,12 @@ def run_quality_gate(
     below = (~empty_tempo) & (df["Tempo_td"] < TEMPO_MINIMO)
     result.tempo_below_min_count = int(below.sum())
     if result.tempo_below_min_count > 0:
-        result.tempo_below_min_items = _sample_rows(df, below)
+        result.tempo_below_min_items = _sample_rows(
+            df, below, ALERT_COLS_TEMPO_ABAIXO
+        )
         result.blocking_reasons.append(
             f"{result.tempo_below_min_count} análise(s) com Tempo menor que 3 minutos"
         )
-
-    # --- Valores desconhecidos da limpeza (bloqueantes) ---
-    for col in BLOCKING_UNRECOGNIZED_COLUMNS:
-        values = cleaning_report.unrecognized.get(col) or {}
-        if values:
-            result.unrecognized[col] = dict(values)
-            total = sum(values.values())
-            result.blocking_reasons.append(
-                f"{total} valor(es) desconhecido(s) em {col}"
-            )
 
     return result
 
@@ -336,8 +308,6 @@ def build_result_payload(
         "tempo_empty_count": gate["tempo_empty_count"],
         "tempo_below_min_items": gate["tempo_below_min_items"],
         "tempo_empty_items": gate["tempo_empty_items"],
-        # unrecognized do gate (só colunas bloqueantes); limpeza já traz o mapa completo
-        "unrecognized": gate["unrecognized"] or clean.get("unrecognized", {}),
         "blocking_reasons": gate["blocking_reasons"],
         "is_valid": gate["is_valid"],
     }
