@@ -7,13 +7,13 @@ import pandas as pd
 from columns import (
     COL_ANALISTA_BRQC,
     COL_DIA_HORARIO_ANALISE,
-    COL_NOME_TEMPLATE,
     COL_QTD_ACEITOS,
     COL_QTD_NA,
     COL_QTD_PENDENCIAS,
     COL_QTD_REJEITADOS,
     COL_SITE_ID,
     COL_TEMPO,
+    COL_TEMPLATE_NAME,
     COL_TIPO_ATIVIDADE,
     COL_TIPO_QC,
 )
@@ -34,7 +34,7 @@ def _row(**overrides):
     base = {
         COL_ANALISTA_BRQC: "Ana",
         COL_TIPO_QC: "QC-TE",
-        COL_NOME_TEMPLATE: "Template A",
+        COL_TEMPLATE_NAME: "Template A",
         COL_TIPO_ATIVIDADE: "Análise",
         COL_SITE_ID: "SITE-001",
         COL_DIA_HORARIO_ANALISE: datetime(2026, 8, 1, 10, 0, 0),
@@ -65,7 +65,7 @@ def build_df() -> pd.DataFrame:
         _row(
             **{
                 COL_ANALISTA_BRQC: "Bob",
-                COL_NOME_TEMPLATE: "Template B",
+                COL_TEMPLATE_NAME: "Template B",
                 COL_TIPO_ATIVIDADE: "Reanálise",
                 COL_SITE_ID: "SITE-002",
                 COL_TEMPO: "00:30:00",
@@ -79,7 +79,7 @@ def build_df() -> pd.DataFrame:
         _row(
             **{
                 COL_ANALISTA_BRQC: "Bob",
-                COL_NOME_TEMPLATE: "Template B",
+                COL_TEMPLATE_NAME: "Template B",
                 COL_SITE_ID: "SITE-001",
                 COL_TEMPO: "00:15:00",
                 COL_QTD_PENDENCIAS: 3,
@@ -93,7 +93,7 @@ def build_df() -> pd.DataFrame:
             **{
                 COL_ANALISTA_BRQC: "Cia",
                 COL_TIPO_QC: "QC-Acceptance",
-                COL_NOME_TEMPLATE: "Template A",
+                COL_TEMPLATE_NAME: "Template A",
                 COL_SITE_ID: "SITE-001",
                 COL_TEMPO: "00:12:00",
                 COL_QTD_PENDENCIAS: 0,
@@ -140,6 +140,13 @@ def test_distribuicao_template_e_atividade():
     templates = distribuicao_templates(df)
     assert int(templates.loc[templates["nome_template"] == "Template A", "quantidade"].iloc[0]) == 3
     assert int(templates.loc[templates["nome_template"] == "Template B", "quantidade"].iloc[0]) == 2
+
+    # Confirma que NÃO depende de "Nome do template"
+    assert COL_TEMPLATE_NAME == "Template Name"
+    df_wrong = pd.DataFrame({"Nome do template": ["A", "B"]})
+    assert distribuicao_templates(df_wrong).empty
+    df_ok = pd.DataFrame({COL_TEMPLATE_NAME: ["A", "A", "B"]})
+    assert int(distribuicao_templates(df_ok).loc[lambda d: d["nome_template"] == "A", "quantidade"].iloc[0]) == 2
 
     atividades = distribuicao_atividades(df)
     assert int(atividades.loc[atividades["tipo_atividade"] == "Análise", "quantidade"].iloc[0]) == 4

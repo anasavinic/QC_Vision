@@ -130,7 +130,7 @@ def chart_distribuicao_templates(dist: pd.DataFrame, max_items: int = 12) -> str
     fig, ax = plt.subplots(figsize=(10, 4.8))
     ax.barh(short, data["quantidade"], color=COLOR_SECONDARY, height=0.6)
     ax.set_xlabel("Quantidade de ocorrências")
-    ax.set_title("Templates mais utilizados (Nome do template)")
+    ax.set_title("Templates mais utilizados (Template Name)")
     ax.grid(axis="x", color=COLOR_GRID, linestyle="--", linewidth=0.7)
     ax.set_axisbelow(True)
     fig.tight_layout()

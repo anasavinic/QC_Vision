@@ -31,7 +31,9 @@ COL_SITE_ID = "Site ID"
 COL_DU_CODE = "DU Code"
 
 # --- Colunas usadas no Dashboard (etapa 3; não entram na limpeza/validação) ---
-COL_NOME_TEMPLATE = "Nome do template"
+# Nomes EXATOS como no Excel (aba BRQC Analises).
+COL_TEMPLATE_NAME = "Template Name"
+COL_NOME_TEMPLATE = COL_TEMPLATE_NAME  # alias legado → sempre "Template Name"
 COL_TIPO_ATIVIDADE = "Tipo de atividade"
 COL_QTD_ACEITOS = "Qtd de itens Aceitos"
 COL_QTD_NA = "Qtd de itens N/A"

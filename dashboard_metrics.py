@@ -15,12 +15,12 @@ import pandas as pd
 from columns import (
     COL_ANALISTA_BRQC,
     COL_DIA_HORARIO_ANALISE,
-    COL_NOME_TEMPLATE,
     COL_QTD_ACEITOS,
     COL_QTD_NA,
     COL_QTD_PENDENCIAS,
     COL_QTD_REJEITADOS,
     COL_SITE_ID,
+    COL_TEMPLATE_NAME,
     COL_TIPO_ATIVIDADE,
     COL_TIPO_QC,
     find_existing_column,
@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 FILTER_COLUMNS: dict[str, str] = {
     "analista": COL_ANALISTA_BRQC,
     "tipo_qc": COL_TIPO_QC,
-    "template": COL_NOME_TEMPLATE,
+    "template": COL_TEMPLATE_NAME,
     "atividade": COL_TIPO_ATIVIDADE,
 }
 
@@ -179,7 +179,7 @@ def top_analistas_por_itens(df: pd.DataFrame, n: int = 10) -> pd.DataFrame:
 
 def metrics_detalhadas_analistas(df: pd.DataFrame) -> pd.DataFrame:
     """
-    Tabela detalhada: Analista × Tipo de QC × Nome do template × Tipo de atividade.
+    Tabela detalhada: Analista × Tipo de QC × Template Name × Tipo de atividade.
     """
     empty = pd.DataFrame(
         columns=[
@@ -202,7 +202,7 @@ def metrics_detalhadas_analistas(df: pd.DataFrame) -> pd.DataFrame:
     resolved = {
         "analista": col_analista,
         "tipo_qc": _col(df, COL_TIPO_QC),
-        "nome_template": _col(df, COL_NOME_TEMPLATE),
+        "nome_template": _col(df, COL_TEMPLATE_NAME),
         "tipo_atividade": _col(df, COL_TIPO_ATIVIDADE),
     }
 
@@ -234,14 +234,38 @@ def metrics_detalhadas_analistas(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def distribuicao_templates(df: pd.DataFrame) -> pd.DataFrame:
-    """Contagem de ocorrências por Nome do template."""
-    column = _col(df, COL_NOME_TEMPLATE)
+    """Contagem de ocorrências por Template Name."""
+    column = _col(df, COL_TEMPLATE_NAME)
     if df.empty or column is None:
+        logger.warning(
+            "Coluna Template Name não encontrada. Esperado=%s | Colunas=%s",
+            repr(COL_TEMPLATE_NAME),
+            [repr(c) for c in df.columns],
+        )
         return pd.DataFrame(columns=["nome_template", "quantidade"])
 
+    if column != COL_TEMPLATE_NAME:
+        logger.info(
+            "Coluna Template Name resolvida: esperado=%s → real=%s",
+            repr(COL_TEMPLATE_NAME),
+            repr(column),
+        )
+
+    series = df[column]
+    logger.info(
+        "Distribuição Template Name (antes do gráfico) — coluna=%s | total=%s | contagem:\n%s",
+        repr(column),
+        len(series),
+        series.fillna("(vazio)")
+        .astype(str)
+        .str.strip()
+        .replace("", "(vazio)")
+        .value_counts()
+        .to_string(),
+    )
+
     counts = (
-        df[column]
-        .fillna("(vazio)")
+        series.fillna("(vazio)")
         .astype(str)
         .str.strip()
         .replace("", "(vazio)")
@@ -415,12 +439,19 @@ def log_dataframe_columns_for_dashboard(df: pd.DataFrame) -> None:
     for i, col in enumerate(df.columns):
         logger.info("  dash_col[%s] = %s", i, repr(col))
 
-    resolved = _col(df, COL_TIPO_ATIVIDADE)
+    resolved_template = _col(df, COL_TEMPLATE_NAME)
+    resolved_atividade = _col(df, COL_TIPO_ATIVIDADE)
+    logger.info(
+        "Mapeamento Template Name: esperado=%s | encontrado=%s | presente=%s",
+        repr(COL_TEMPLATE_NAME),
+        repr(resolved_template),
+        resolved_template is not None,
+    )
     logger.info(
         "Mapeamento 'Tipo de atividade': esperado=%s | encontrado=%s | presente=%s",
         repr(COL_TIPO_ATIVIDADE),
-        repr(resolved),
-        resolved is not None,
+        repr(resolved_atividade),
+        resolved_atividade is not None,
     )
 
 
