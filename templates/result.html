@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% block title %}Validação — QC Vision{% endblock %}
+
+{% block content %}
+<div class="py-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+      <h1 class="h3 mb-1">Limpeza e validação</h1>
+      <p class="text-muted mb-0">Etapa 2 — Quality Gate antes do Dashboard.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('home') }}" class="btn btn-outline-secondary">Novo upload</a>
+      {% if has_download %}
+      <a href="{{ url_for('download') }}" class="btn btn-outline-primary">Baixar planilha limpa</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {# ---- Status do Quality Gate ---- #}
+  {% if validation_ok %}
+  <div class="alert alert-success" role="alert">
+    <h2 class="h5 alert-heading">Planilha validada com sucesso</h2>
+    <p class="mb-3">
+      Nenhuma inconsistência bloqueante foi encontrada. Você pode avançar para o Dashboard.
+    </p>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-success">Continuar para o Dashboard</a>
+  </div>
+  {% else %}
+  <div class="alert alert-danger" role="alert">
+    <h2 class="h5 alert-heading">Planilha ainda não está pronta para análise</h2>
+    <p class="mb-2">
+      Existem inconsistências que precisam ser corrigidas na plataforma
+      <strong>DataLink</strong>. Depois de corrigir, exporte uma nova planilha e
+      faça um <strong>novo upload</strong> aqui.
+    </p>
+    {% if report.blocking_reasons %}
+    <p class="mb-1 fw-semibold">Problemas encontrados:</p>
+    <ul class="mb-3">
+      {% for reason in report.blocking_reasons %}
+      <li>{{ reason }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <a href="{{ url_for('home') }}" class="btn btn-warning">Fazer novo upload</a>
+    <span class="ms-2 text-muted small">O acesso ao Dashboard permanece bloqueado.</span>
+  </div>
+  {% endif %}
+
+  {# ---- Totais ---- #}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="border rounded p-3 bg-white h-100">
+        <div class="text-muted small">Linhas importadas</div>
+        <div class="fs-3 fw-semibold">{{ report.rows_in }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="border rounded p-3 bg-white h-100">
+        <div class="text-muted small">Linhas após limpeza</div>
+        <div class="fs-3 fw-semibold">{{ report.rows_out }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="border rounded p-3 bg-white h-100">
+        <div class="text-muted small">Total removido</div>
+        <div class="fs-3 fw-semibold">{{ report.total_removed }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="border rounded p-3 bg-white h-100">
+        <div class="text-muted small">Corrigidos automaticamente</div>
+        <div class="fs-3 fw-semibold">{{ report.auto_fixed_count }}</div>
+      </div>
+    </div>
+  </div>
+
+  {# ---- Alertas bloqueantes (contagens) ---- #}
+  <h2 class="h5">Alertas de validação</h2>
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="border rounded p-3 bg-white h-100 {% if report.processing_count %}border-warning{% endif %}">
+        <div class="text-muted small">Em Processing</div>
+        <div class="fs-4 fw-semibold">{{ report.processing_count }}</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="border rounded p-3 bg-white h-100 {% if report.tempo_below_min_count %}border-warning{% endif %}">
+        <div class="text-muted small">Tempo &lt; 3 minutos</div>
+        <div class="fs-4 fw-semibold">{{ report.tempo_below_min_count }}</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="border rounded p-3 bg-white h-100 {% if report.tempo_empty_count %}border-warning{% endif %}">
+        <div class="text-muted small">Tempo vazio</div>
+        <div class="fs-4 fw-semibold">{{ report.tempo_empty_count }}</div>
+      </div>
+    </div>
+  </div>
+
+  {# ---- Remoções por regra ---- #}
+  <h2 class="h5">Remoções por regra de limpeza</h2>
+  <div class="table-responsive mb-4">
+    <table class="table table-sm table-bordered bg-white align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Regra</th>
+          <th class="text-end" style="width: 8rem;">Removidas</th>
+          <th>Detalhes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in report.removals_by_rule %}
+        <tr>
+          <td>{{ item.name }}</td>
+          <td class="text-end">{{ item.removed }}</td>
+          <td class="small text-muted">{{ item.details or "—" }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="text-muted">Nenhuma regra aplicada.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {# ---- Valores desconhecidos ---- #}
+  <h2 class="h5">Valores desconhecidos</h2>
+  {% if report.unrecognized %}
+    {% for coluna, valores in report.unrecognized.items() %}
+    <h3 class="h6 mt-3">{{ coluna }}</h3>
+    <div class="table-responsive mb-2">
+      <table class="table table-sm table-bordered bg-white" style="max-width: 28rem;">
+        <thead class="table-light">
+          <tr>
+            <th>Valor</th>
+            <th class="text-end" style="width: 6rem;">Qtd</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for valor, qtd in valores.items() %}
+          <tr>
+            <td><code>{{ valor }}</code></td>
+            <td class="text-end">{{ qtd }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endfor %}
+  {% else %}
+  <p class="text-muted mb-4">Nenhum valor desconhecido encontrado.</p>
+  {% endif %}
+
+  {# ---- Amostras de Tempo problemático ---- #}
+  {% if report.tempo_empty_items %}
+  <h2 class="h5 mt-4">Amostra — Tempo vazio</h2>
+  <p class="small text-muted">Revise estes casos no DataLink.</p>
+  <div class="table-responsive mb-4">
+    <table class="table table-sm table-bordered bg-white">
+      <thead class="table-light">
+        <tr>
+          {% for key in report.tempo_empty_items[0].keys() %}
+          <th>{{ key }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in report.tempo_empty_items %}
+        <tr>
+          {% for value in row.values() %}
+          <td>{{ value if value is not none else "" }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% if report.tempo_below_min_items %}
+  <h2 class="h5 mt-4">Amostra — Tempo &lt; 3 minutos</h2>
+  <p class="small text-muted">Revise estes casos no DataLink.</p>
+  <div class="table-responsive mb-4">
+    <table class="table table-sm table-bordered bg-white">
+      <thead class="table-light">
+        <tr>
+          {% for key in report.tempo_below_min_items[0].keys() %}
+          <th>{{ key }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in report.tempo_below_min_items %}
+        <tr>
+          {% for value in row.values() %}
+          <td>{{ value if value is not none else "" }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% if report.processing_items %}
+  <h2 class="h5 mt-4">Registros em Processing</h2>
+  <p class="small text-muted">Aguarde a conclusão no DataLink ou corrija o status.</p>
+  <div class="table-responsive mb-4">
+    <table class="table table-sm table-bordered bg-white">
+      <thead class="table-warning">
+        <tr>
+          {% for key in report.processing_items[0].keys() %}
+          <th>{{ key }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in report.processing_items %}
+        <tr>
+          {% for value in row.values() %}
+          <td>{{ value if value is not none else "" }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

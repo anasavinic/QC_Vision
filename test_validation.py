@@ -1,0 +1,146 @@
+"""Testes da validação (Quality Gate) e correções automáticas."""
+
+from datetime import datetime, timedelta, time
+
+import pandas as pd
+
+from cleaning import clean_dataframe
+from columns import (
+    COL_ANALISTA_BRQC,
+    COL_QTD_PENDENCIA_CORRIGIDA,
+    COL_QTD_PENDENCIAS,
+    COL_QTD_REJEITADOS,
+    COL_TEMPO,
+    COL_TRIGGER_CANCELAMENTO,
+    COL_WORKFLOW_STATUS,
+)
+from validation import (
+    build_result_payload,
+    parse_tempo,
+    validate_and_enrich,
+)
+
+
+def _base_row(**overrides):
+    yesterday = datetime.now() - timedelta(days=1)
+    row = {
+        "KA": "TIM",
+        COL_TRIGGER_CANCELAMENTO: "",
+        COL_WORKFLOW_STATUS: "Completed",
+        "Tipo de QC": "QC-TE",
+        "Dia/Horário da análise": yesterday,
+        "Status da Análise": "OK",
+        COL_ANALISTA_BRQC: "Ana",
+        COL_TEMPO: "00:10:00",
+        COL_QTD_PENDENCIAS: 2,
+        COL_QTD_REJEITADOS: 1,
+        COL_QTD_PENDENCIA_CORRIGIDA: 1,
+    }
+    row.update(overrides)
+    return row
+
+
+def test_parse_tempo():
+    assert parse_tempo("00:05:00") == timedelta(minutes=5)
+    assert parse_tempo("0:02:30") == timedelta(minutes=2, seconds=30)
+    assert parse_tempo(time(0, 4, 0)) == timedelta(minutes=4)
+    assert parse_tempo("") is None
+    assert parse_tempo(None) is None
+    assert parse_tempo(pd.NaT) is None
+    # fração de dia Excel (~5 minutos)
+    assert abs(parse_tempo(5 / (24 * 60)).total_seconds() - 300) < 1
+
+
+def test_auto_fix_pendencias_and_gate_ok():
+    df = pd.DataFrame(
+        [
+            _base_row(
+                **{
+                    COL_ANALISTA_BRQC: "Ana",
+                    COL_QTD_PENDENCIAS: "",  # vazio → auto-fill 3+2=5
+                    COL_QTD_REJEITADOS: 3,
+                    COL_QTD_PENDENCIA_CORRIGIDA: 2,
+                    COL_TEMPO: "00:15:00",
+                }
+            ),
+            _base_row(
+                **{
+                    COL_ANALISTA_BRQC: "Bob",
+                    COL_TEMPO: "00:08:00",
+                    COL_QTD_PENDENCIAS: 1,
+                }
+            ),
+        ]
+    )
+
+    cleaned, creport = clean_dataframe(df)
+    enriched, gate = validate_and_enrich(cleaned, creport)
+
+    assert gate.auto_fixed_count == 1
+    assert enriched.loc[enriched[COL_ANALISTA_BRQC] == "Ana", COL_QTD_PENDENCIAS].iloc[0] == 5
+    assert gate.is_valid is True
+    assert gate.processing_count == 0
+    assert gate.tempo_empty_count == 0
+    assert gate.tempo_below_min_count == 0
+
+
+def test_gate_blocks_tempo_and_processing():
+    df = pd.DataFrame(
+        [
+            _base_row(**{COL_ANALISTA_BRQC: "Ana", COL_TEMPO: "00:01:00"}),  # < 3 min
+            _base_row(**{COL_ANALISTA_BRQC: "Bob", COL_TEMPO: ""}),  # vazio
+            _base_row(
+                **{
+                    COL_ANALISTA_BRQC: "Cia",
+                    COL_WORKFLOW_STATUS: "Processing",
+                    COL_TEMPO: "00:10:00",
+                }
+            ),
+        ]
+    )
+    cleaned, creport = clean_dataframe(df)
+    _, gate = validate_and_enrich(cleaned, creport)
+
+    assert gate.is_valid is False
+    assert gate.tempo_below_min_count == 1
+    assert gate.tempo_empty_count == 1
+    assert gate.processing_count == 1
+    assert len(gate.blocking_reasons) >= 3
+
+    payload = build_result_payload(creport, gate)
+    assert payload["is_valid"] is False
+    assert payload["auto_fixed_count"] == 0
+
+
+def test_gate_blocks_unrecognized_trigger():
+    df = pd.DataFrame(
+        [
+            _base_row(
+                **{
+                    COL_ANALISTA_BRQC: "Eva",
+                    COL_TRIGGER_CANCELAMENTO: "--",
+                    COL_TEMPO: "00:10:00",
+                }
+            ),
+        ]
+    )
+    cleaned, creport = clean_dataframe(df)
+    _, gate = validate_and_enrich(cleaned, creport)
+    assert gate.is_valid is False
+    assert COL_TRIGGER_CANCELAMENTO in gate.unrecognized
+
+
+def main() -> None:
+    test_parse_tempo()
+    print("parse_tempo OK")
+    test_auto_fix_pendencias_and_gate_ok()
+    print("auto_fix + gate OK")
+    test_gate_blocks_tempo_and_processing()
+    print("bloqueios tempo/processing OK")
+    test_gate_blocks_unrecognized_trigger()
+    print("bloqueio unrecognized OK")
+    print("\nOK — validação completa.")
+
+
+if __name__ == "__main__":
+    main()
