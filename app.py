@@ -7,6 +7,7 @@ import os
 import uuid
 from datetime import timedelta
 
+import pandas as pd
 from flask import (
     Flask,
     flash,
@@ -30,7 +31,25 @@ from werkzeug.security import check_password_hash
 from werkzeug.utils import secure_filename
 
 from cleaning import clean_dataframe, read_qc_spreadsheet
-from validation import build_result_payload, prepare_for_excel, validate_and_enrich
+from dashboard_charts import build_analistas_charts, build_sites_charts
+from dashboard_metrics import (
+    apply_filters,
+    distribuicao_atividades,
+    distribuicao_templates,
+    filter_options,
+    log_dataframe_columns_for_dashboard,
+    metrics_by_site,
+    metrics_detalhadas_analistas,
+    round_metrics_records,
+    top_analistas_por_itens,
+    top_sites_por_analises,
+)
+from validation import (
+    build_result_payload,
+    convert_tempo_column,
+    prepare_for_excel,
+    validate_and_enrich,
+)
 
 # ---------------------------------------------------------------------------
 # Configuração da aplicação
@@ -94,6 +113,34 @@ def _user_upload_dir() -> str:
     folder = os.path.join(app.config["UPLOAD_FOLDER"], f"user_{current_user.id}")
     os.makedirs(folder, exist_ok=True)
     return folder
+
+
+def _dashboard_gate_ok() -> bool:
+    return bool(session.get("validation_ok"))
+
+
+def _load_approved_dataframe() -> pd.DataFrame | None:
+    """
+    Carrega o DataFrame final aprovado pela etapa 2 (planilha limpa em sessão).
+    Reaplica apenas a conversão Tempo → Tempo_td (já feita na validação).
+    Não executa limpeza nem quality gate novamente.
+    """
+    path = session.get("clean_file")
+    if not path or not os.path.isfile(path):
+        return None
+    df = pd.read_excel(path, engine="openpyxl")
+    df = convert_tempo_column(df)
+    log_dataframe_columns_for_dashboard(df)
+    return df
+
+
+def _read_dashboard_filters() -> dict[str, str]:
+    return {
+        "analista": request.args.get("analista", "").strip(),
+        "tipo_qc": request.args.get("tipo_qc", "").strip(),
+        "template": request.args.get("template", "").strip(),
+        "atividade": request.args.get("atividade", "").strip(),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -233,14 +280,15 @@ def download():
     )
 
 
+# ---------------------------------------------------------------------------
+# Etapa 3: Dashboards (somente após Quality Gate aprovado)
+# ---------------------------------------------------------------------------
+
 @app.route("/dashboard")
 @login_required
 def dashboard():
-    """
-    Etapa 3 (placeholder). Só libera se o Quality Gate passou.
-    Gráficos serão implementados na próxima tarefa.
-    """
-    if not session.get("validation_ok"):
+    """Hub das dashboards — liberado só com planilha validada."""
+    if not _dashboard_gate_ok():
         flash(
             "A planilha ainda não foi validada. Corrija os dados no DataLink "
             "e faça um novo upload.",
@@ -248,8 +296,92 @@ def dashboard():
         )
         return redirect(url_for("result") if session.get("report") else url_for("home"))
 
-    # Placeholder — dashboard real vem na próxima etapa
-    return render_template("dashboard_placeholder.html")
+    df = _load_approved_dataframe()
+    if df is None:
+        flash("Arquivo validado não encontrado. Processe a planilha novamente.", "warning")
+        return redirect(url_for("home"))
+
+    return render_template(
+        "dashboard.html",
+        rows_total=len(df),
+    )
+
+
+@app.route("/dashboard/analistas")
+@login_required
+def dashboard_analistas():
+    """Dashboard 1 — Performance dos analistas BRQC."""
+    if not _dashboard_gate_ok():
+        flash("A planilha ainda não foi validada.", "warning")
+        return redirect(url_for("home"))
+
+    df = _load_approved_dataframe()
+    if df is None:
+        flash("Arquivo validado não encontrado. Processe a planilha novamente.", "warning")
+        return redirect(url_for("home"))
+
+    filters = _read_dashboard_filters()
+    options = filter_options(df)
+    filtered = apply_filters(df, filters)
+
+    ranking_df = top_analistas_por_itens(filtered, n=10)
+    detalhado_df = metrics_detalhadas_analistas(filtered)
+    templates_df = distribuicao_templates(filtered)
+    atividades_df = distribuicao_atividades(filtered)
+
+    charts = build_analistas_charts(
+        {
+            "ranking_df": ranking_df,
+            "templates_df": templates_df,
+            "atividades_df": atividades_df,
+        }
+    )
+
+    return render_template(
+        "dashboard_analistas.html",
+        filters=filters,
+        options=options,
+        rows_total=len(df),
+        rows_filtered=len(filtered),
+        ranking=round_metrics_records(ranking_df),
+        detalhado=round_metrics_records(detalhado_df),
+        templates=round_metrics_records(templates_df, float_cols=[]),
+        atividades=round_metrics_records(atividades_df, float_cols=[]),
+        charts=charts,
+    )
+
+
+@app.route("/dashboard/sites")
+@login_required
+def dashboard_sites():
+    """Dashboard 2 — Análise por Site ID."""
+    if not _dashboard_gate_ok():
+        flash("A planilha ainda não foi validada.", "warning")
+        return redirect(url_for("home"))
+
+    df = _load_approved_dataframe()
+    if df is None:
+        flash("Arquivo validado não encontrado. Processe a planilha novamente.", "warning")
+        return redirect(url_for("home"))
+
+    filters = _read_dashboard_filters()
+    options = filter_options(df)
+    filtered = apply_filters(df, filters)
+
+    sites_df = metrics_by_site(filtered)
+    top_sites_df = top_sites_por_analises(filtered, n=10)
+    charts = build_sites_charts({"top_sites_df": top_sites_df})
+
+    return render_template(
+        "dashboard_sites.html",
+        filters=filters,
+        options=options,
+        rows_total=len(df),
+        rows_filtered=len(filtered),
+        sites=round_metrics_records(sites_df, float_cols=[]),
+        top_sites=round_metrics_records(top_sites_df, float_cols=[]),
+        charts=charts,
+    )
 
 
 # ---------------------------------------------------------------------------

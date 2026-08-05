@@ -1,5 +1,70 @@
-/* Estilos base — será expandido nas próximas etapas */
+/* Estilos base + dashboards QC Vision */
 
 body {
   min-height: 100vh;
+}
+
+.dash-card {
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  color: #212529;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dash-card:hover {
+  border-color: #1b4f72;
+  box-shadow: 0 0.35rem 1rem rgba(27, 79, 114, 0.12);
+}
+
+.dash-card-kicker {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6c757d;
+  margin-bottom: 0.35rem;
+}
+
+.dash-breadcrumb {
+  font-size: 0.875rem;
+  color: #6c757d;
+}
+
+.dash-breadcrumb a {
+  color: #1b4f72;
+  text-decoration: none;
+}
+
+.dash-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.dash-filters {
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 0.5rem;
+  padding: 1rem 1.1rem;
+}
+
+.dash-section {
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 0.5rem;
+  padding: 1.1rem 1.2rem;
+}
+
+.dash-chart-wrap {
+  overflow-x: auto;
+  text-align: center;
+}
+
+.dash-chart-img {
+  max-width: 100%;
+  height: auto;
+}
+
+.dash-table {
+  margin-bottom: 0;
+  font-size: 0.9rem;
 }

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Análise por site — QC Vision{% endblock %}
+
+{% block content %}
+<div class="py-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+      <p class="dash-breadcrumb mb-1">
+        <a href="{{ url_for('dashboard') }}">Dashboards</a> / Análise por site
+      </p>
+      <h1 class="h3 mb-0">Análise por site</h1>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('dashboard_analistas') }}" class="btn btn-outline-secondary btn-sm">Ir para Analistas</a>
+      <a href="{{ url_for('result') }}" class="btn btn-outline-secondary btn-sm">Validação</a>
+    </div>
+  </div>
+
+  {% set clear_url = url_for('dashboard_sites') %}
+  {% include "_dashboard_filters.html" %}
+
+  <section class="dash-section mb-4">
+    <h2 class="h5 mb-3">Top 10 sites — quantidade de análises</h2>
+    {% if charts.top_sites %}
+    <div class="dash-chart-wrap">
+      <img src="{{ charts.top_sites }}" alt="Top 10 sites" class="dash-chart-img" id="chart-top-sites">
+    </div>
+    {% else %}
+    <p class="text-muted">Sem dados de site para os filtros atuais.</p>
+    {% endif %}
+  </section>
+
+  <section class="dash-section mb-4">
+    <h2 class="h5 mb-3">Tabela detalhada por Site ID</h2>
+    <div class="table-responsive">
+      <table class="table table-sm table-bordered bg-white align-middle dash-table">
+        <thead class="table-light">
+          <tr>
+            <th>Site ID</th>
+            <th class="text-end">Quantidade de análises</th>
+            <th class="text-end">Dias diferentes</th>
+            <th class="text-end">Quantidade no mês</th>
+            <th>Analistas envolvidos</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in sites %}
+          <tr>
+            <td>{{ row.site_id }}</td>
+            <td class="text-end">{{ row.qtd_analises }}</td>
+            <td class="text-end">{{ row.qtd_dias_diferentes }}</td>
+            <td class="text-end">{{ row.qtd_mes }}</td>
+            <td>{{ row.analistas or "—" }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-muted">Nenhum site para os filtros selecionados.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="small text-muted mt-2 mb-0">
+      “Quantidade no mês” reflete a frequência no período da planilha carregada
+      (sem histórico de meses nesta versão).
+    </p>
+  </section>
+</div>
+{% endblock %}

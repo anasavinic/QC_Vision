@@ -30,6 +30,36 @@ COL_QTD_PENDENCIA_CORRIGIDA = "Qtd de itens com pendencia corrigida"
 COL_SITE_ID = "Site ID"
 COL_DU_CODE = "DU Code"
 
+# --- Colunas usadas no Dashboard (etapa 3; não entram na limpeza/validação) ---
+COL_NOME_TEMPLATE = "Nome do template"
+COL_TIPO_ATIVIDADE = "Tipo de atividade"
+COL_QTD_ACEITOS = "Qtd de itens Aceitos"
+COL_QTD_NA = "Qtd de itens N/A"
+
+
+def find_existing_column(columns, expected: str) -> str | None:
+    """
+    Localiza o nome real da coluna no DataFrame/Index sem criar coluna nova.
+
+    Ordem: match exato → strip → casefold+strip.
+    Retorna o rótulo original presente em `columns`, ou None.
+    """
+    cols = list(columns)
+    if expected in cols:
+        return expected
+
+    expected_stripped = expected.strip()
+    for col in cols:
+        if isinstance(col, str) and col.strip() == expected_stripped:
+            return col
+
+    expected_key = expected_stripped.casefold()
+    for col in cols:
+        if isinstance(col, str) and col.strip().casefold() == expected_key:
+            return col
+
+    return None
+
 # Colunas exibidas nos alertas da tela de validação (ordem de apresentação)
 ALERT_COLS_TEMPO_VAZIO: list[str] = [
     COL_SITE_ID,

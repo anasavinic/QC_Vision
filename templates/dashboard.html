@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — QC Vision{% endblock %}
+
+{% block content %}
+<div class="py-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+    <div>
+      <h1 class="h3 mb-1">Dashboards</h1>
+      <p class="text-muted mb-0">
+        Dados validados · {{ rows_total }} registro(s) disponíveis para análise.
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('result') }}" class="btn btn-outline-secondary">Voltar à validação</a>
+      <a href="{{ url_for('home') }}" class="btn btn-outline-primary">Novo upload</a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-6">
+      <a href="{{ url_for('dashboard_analistas') }}" class="text-decoration-none">
+        <div class="dash-card h-100">
+          <div class="dash-card-kicker">Dashboard 1</div>
+          <h2 class="h4 mb-2">Performance dos analistas</h2>
+          <p class="text-muted mb-0">
+            Volume analisado, pendências, tempo médio e tempo por item —
+            com filtros por analista, tipo de QC, template e atividade.
+          </p>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-6">
+      <a href="{{ url_for('dashboard_sites') }}" class="text-decoration-none">
+        <div class="dash-card h-100">
+          <div class="dash-card-kicker">Dashboard 2</div>
+          <h2 class="h4 mb-2">Análise por site</h2>
+          <p class="text-muted mb-0">
+            Sites com maior volume de análises/reanálises, dias distintos
+            e analistas envolvidos.
+          </p>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

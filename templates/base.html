@@ -12,8 +12,12 @@
   <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
     <div class="container">
       <a class="navbar-brand" href="{{ url_for('home') }}">QC Vision</a>
-      <div class="navbar-nav ms-auto">
-        <span class="navbar-text text-white-50 me-3">{{ current_user.username }}</span>
+      <div class="navbar-nav ms-auto align-items-lg-center">
+        <a class="nav-link" href="{{ url_for('home') }}">Upload</a>
+        {% if session.get('validation_ok') %}
+        <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboards</a>
+        {% endif %}
+        <span class="navbar-text text-white-50 me-3 ms-lg-3">{{ current_user.username }}</span>
         <a class="nav-link" href="{{ url_for('logout') }}">Sair</a>
       </div>
     </div>

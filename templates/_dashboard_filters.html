@@ -1,0 +1,48 @@
+{# Filtros compartilhados das dashboards (GET) #}
+<form method="get" class="dash-filters mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small mb-1" for="filtro-analista">Analista BRQC</label>
+      <select class="form-select form-select-sm" id="filtro-analista" name="analista">
+        <option value="">Todos</option>
+        {% for value in options.analista %}
+        <option value="{{ value }}" {% if filters.analista == value %}selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small mb-1" for="filtro-tipo-qc">Tipo de QC</label>
+      <select class="form-select form-select-sm" id="filtro-tipo-qc" name="tipo_qc">
+        <option value="">Todos</option>
+        {% for value in options.tipo_qc %}
+        <option value="{{ value }}" {% if filters.tipo_qc == value %}selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small mb-1" for="filtro-template">Nome do template</label>
+      <select class="form-select form-select-sm" id="filtro-template" name="template">
+        <option value="">Todos</option>
+        {% for value in options.template %}
+        <option value="{{ value }}" {% if filters.template == value %}selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small mb-1" for="filtro-atividade">Tipo de atividade</label>
+      <select class="form-select form-select-sm" id="filtro-atividade" name="atividade">
+        <option value="">Todos</option>
+        {% for value in options.atividade %}
+        <option value="{{ value }}" {% if filters.atividade == value %}selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    <button type="submit" class="btn btn-sm btn-primary">Aplicar filtros</button>
+    <a href="{{ clear_url }}" class="btn btn-sm btn-outline-secondary">Limpar</a>
+    <span class="align-self-center small text-muted ms-md-2">
+      Exibindo {{ rows_filtered }} de {{ rows_total }} registro(s)
+    </span>
+  </div>
+</form>
