@@ -1,0 +1,32 @@
+# Git / IDE
+.git/
+.gitignore
+.cursor/
+*.md
+!README.md
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Runtime local
+data/
+uploads/*
+!uploads/.gitkeep
+database.db
+*.db
+*.xlsx
+
+# Testes (não necessários na imagem de produção)
+test_*.py
+tests/
+
+# Docker
+docker-compose*.yml
+.dockerignore

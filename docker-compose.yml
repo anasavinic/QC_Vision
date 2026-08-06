@@ -1,0 +1,41 @@
+# Docker Compose — ambiente local próximo ao Railway (Docker + gunicorn + env)
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: qc-vision
+    ports:
+      - "${PORT:-8080}:8080"
+    env_file:
+      - .env
+    environment:
+      # Garante porta interna estável; o host mapeia PORT do .env
+      PORT: "8080"
+      FLASK_ENV: ${FLASK_ENV:-production}
+      SECRET_KEY: ${SECRET_KEY:?Defina SECRET_KEY no arquivo .env}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      UPLOAD_FOLDER: /app/uploads
+      QC_USERNAME: ${QC_USERNAME:-admin}
+      QC_PASSWORD: ${QC_PASSWORD:-QCVision2026!}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+      GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-120}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-32}
+    volumes:
+      - qc_vision_uploads:/app/uploads
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  qc_vision_uploads:

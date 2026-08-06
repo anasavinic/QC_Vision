@@ -26,8 +26,6 @@ from flask_login import (
     login_user,
     logout_user,
 )
-from flask_sqlalchemy import SQLAlchemy
-from werkzeug.security import check_password_hash
 from werkzeug.utils import secure_filename
 
 from cleaning import clean_dataframe, read_qc_spreadsheet
@@ -57,23 +55,50 @@ from validation import (
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 
-app = Flask(__name__)
-app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-secret-altere-em-producao")
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///" + os.path.join(basedir, "database.db")
-app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-app.config["UPLOAD_FOLDER"] = os.path.join(basedir, "uploads")
-app.config["MAX_CONTENT_LENGTH"] = 32 * 1024 * 1024  # 32 MB
-app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=8)
+FLASK_ENV = os.environ.get("FLASK_ENV", "production").strip().lower()
+LOG_LEVEL_NAME = os.environ.get("LOG_LEVEL", "INFO").upper()
+LOG_LEVEL = getattr(logging, LOG_LEVEL_NAME, logging.INFO)
 
-os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
-
-# Log de diagnóstico de colunas (repr) no console quando a planilha é lida
 logging.basicConfig(
-    level=logging.INFO,
+    level=LOG_LEVEL,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
+logger = logging.getLogger("qc_vision")
 
-db = SQLAlchemy(app)
+secret_key = os.environ.get("SECRET_KEY", "").strip()
+if not secret_key:
+    if FLASK_ENV in {"development", "dev"}:
+        secret_key = "dev-secret-apenas-local"
+        logger.warning("SECRET_KEY ausente — usando valor de desenvolvimento.")
+    else:
+        raise RuntimeError(
+            "SECRET_KEY não definida. Configure a variável de ambiente SECRET_KEY."
+        )
+
+upload_folder = os.environ.get(
+    "UPLOAD_FOLDER", os.path.join(basedir, "uploads")
+)
+upload_folder = os.path.abspath(upload_folder)
+os.makedirs(upload_folder, exist_ok=True)
+
+max_upload_mb = int(os.environ.get("MAX_UPLOAD_MB", "32"))
+
+# Credenciais de login (sem banco de dados)
+AUTH_USERNAME = os.environ.get("QC_USERNAME", "admin").strip() or "admin"
+AUTH_PASSWORD = os.environ.get("QC_PASSWORD", "QCVision2026!")
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = secret_key
+app.config["UPLOAD_FOLDER"] = upload_folder
+app.config["MAX_CONTENT_LENGTH"] = max_upload_mb * 1024 * 1024
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=8)
+
+logger.info(
+    "QC Vision iniciado | FLASK_ENV=%s | UPLOAD_FOLDER=%s | auth=env(QC_USERNAME)",
+    FLASK_ENV,
+    upload_folder,
+)
+
 login_manager = LoginManager(app)
 login_manager.login_view = "login"
 login_manager.login_message = "Faça login para continuar."
@@ -83,25 +108,26 @@ ALLOWED_EXTENSIONS = {"xlsx"}
 
 
 # ---------------------------------------------------------------------------
-# Modelo de usuário
+# Usuário em memória (Flask-Login) — credenciais via env
 # ---------------------------------------------------------------------------
 
-class User(UserMixin, db.Model):
-    """Usuário do sistema (autenticação simples)."""
+class User(UserMixin):
+    """Usuário autenticado via QC_USERNAME / QC_PASSWORD."""
 
-    __tablename__ = "users"
-
-    id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(80), unique=True, nullable=False)
-    password_hash = db.Column(db.String(256), nullable=False)
-
-    def check_password(self, password: str) -> bool:
-        return check_password_hash(self.password_hash, password)
+    def __init__(self, username: str):
+        self.id = username
+        self.username = username
 
 
 @login_manager.user_loader
 def load_user(user_id):
-    return db.session.get(User, int(user_id))
+    if user_id == AUTH_USERNAME:
+        return User(AUTH_USERNAME)
+    return None
+
+
+def _credentials_ok(username: str, password: str) -> bool:
+    return username == AUTH_USERNAME and password == AUTH_PASSWORD
 
 
 def _allowed_file(filename: str) -> bool:
@@ -154,6 +180,12 @@ def index():
     return redirect(url_for("login"))
 
 
+@app.route("/health")
+def health():
+    """Healthcheck para Railway / orquestradores (sem autenticação)."""
+    return {"status": "ok", "service": "qc-vision"}, 200
+
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
@@ -163,9 +195,8 @@ def login():
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
 
-        user = User.query.filter_by(username=username).first()
-        if user and user.check_password(password):
-            login_user(user, remember=True)
+        if _credentials_ok(username, password):
+            login_user(User(username), remember=True)
             next_page = request.args.get("next")
             return redirect(next_page or url_for("home"))
 
@@ -384,13 +415,8 @@ def dashboard_sites():
     )
 
 
-# ---------------------------------------------------------------------------
-# Inicialização do banco
-# ---------------------------------------------------------------------------
-
-with app.app_context():
-    db.create_all()
-
-
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", "5000"))
+    debug = FLASK_ENV in {"development", "dev"}
+    logger.info("Modo desenvolvimento Flask embutido | host=0.0.0.0 port=%s debug=%s", port, debug)
+    app.run(host="0.0.0.0", port=port, debug=debug)

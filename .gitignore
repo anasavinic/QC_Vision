@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.env
+.env.local
+
+# Runtime / dados locais
+data/*
+!data/.gitkeep
+uploads/*
+!uploads/.gitkeep
+database.db
+*.db
+*.xlsx
+
+# IDE / OS
+.idea/
+.vscode/
+.cursor/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Matplotlib cache
+.matplotlib/
+
+# Docker (não ignore Dockerfile/compose — apenas artefatos locais)
