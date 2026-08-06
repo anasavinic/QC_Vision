@@ -1,0 +1,32 @@
+# Normalize line endings for Linux/Railway/Docker
+* text=auto eol=lf
+
+# Shell / container entrypoints MUST be LF
+*.sh text eol=lf
+
+# Docker / compose / CI
+Dockerfile text eol=lf
+*.dockerfile text eol=lf
+docker-compose*.yml text eol=lf
+.dockerignore text eol=lf
+
+# Config
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+.env.example text eol=lf
+requirements.txt text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+
+# Python
+*.py text eol=lf
+
+# Keep binaries untouched
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.xlsx binary
+*.db binary

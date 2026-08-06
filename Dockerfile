@@ -9,6 +9,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PORT=8080 \
     UPLOAD_FOLDER=/app/uploads \
     MPLCONFIGDIR=/tmp/matplotlib \
+    MPLBACKEND=Agg \
     LOG_LEVEL=INFO
 
 # Dependências de sistema mínimas (matplotlib Agg + openpyxl/pandas)
@@ -32,7 +33,6 @@ COPY app.py \
      columns.py \
      dashboard_metrics.py \
      dashboard_charts.py \
-     seed_user.py \
      entrypoint.sh \
      ./
 COPY templates/ ./templates/
@@ -48,7 +48,8 @@ USER appuser
 EXPOSE 8080
 
 # Railway injeta PORT; entrypoint usa ${PORT}
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=5s --start-period=25s --retries=3 \
   CMD python -c "import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/health' % os.environ.get('PORT','8080'), timeout=3)"
 
+# CMD (não ENTRYPOINT) permite override fácil no Railway/compose
 CMD ["./entrypoint.sh"]

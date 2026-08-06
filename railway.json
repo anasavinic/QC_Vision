@@ -14,15 +14,13 @@
       "columns.py",
       "dashboard_metrics.py",
       "dashboard_charts.py",
-      "seed_user.py",
       "templates/**",
       "static/**"
     ]
   },
   "deploy": {
-    "startCommand": "./entrypoint.sh",
     "healthcheckPath": "/health",
-    "healthcheckTimeout": 100,
+    "healthcheckTimeout": 300,
     "restartPolicyType": "ON_FAILURE",
     "restartPolicyMaxRetries": 10
   }
