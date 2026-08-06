@@ -85,7 +85,7 @@
     </div>
     <div class="col-md-4">
       <div class="border rounded p-3 bg-white h-100 {% if report.tempo_below_min_count %}border-warning{% endif %}">
-        <div class="text-muted small">Tempo &lt; 3 minutos</div>
+        <div class="text-muted small">Tempo &lt; 1 min 30 s</div>
         <div class="fs-4 fw-semibold">{{ report.tempo_below_min_count }}</div>
       </div>
     </div>
@@ -149,7 +149,7 @@
   {% endif %}
 
   {% if report.tempo_below_min_items %}
-  <h2 class="h5 mt-4">Amostra — Tempo &lt; 3 minutos</h2>
+  <h2 class="h5 mt-4">Amostra — Tempo &lt; 1 min 30 s</h2>
   <p class="small text-muted">Revise estes casos no DataLink.</p>
   <div class="table-responsive mb-4">
     <table class="table table-sm table-bordered bg-white">

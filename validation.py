@@ -31,7 +31,7 @@ COL_REJEITADOS = COL_QTD_REJEITADOS
 COL_PEND_CORRIGIDA = COL_QTD_PENDENCIA_CORRIGIDA
 
 # Tempo mínimo aceitável para análise
-TEMPO_MINIMO = timedelta(minutes=3)
+TEMPO_MINIMO = timedelta(minutes=1, seconds=30)
 
 
 # ---------------------------------------------------------------------------
@@ -224,7 +224,7 @@ def run_quality_gate(
 
     Bloqueia se houver:
     - Processing
-    - Tempo < 3 minutos
+    - Tempo < 1 minuto e 30 segundos
     - Tempo vazio
 
     Tipo de QC inválido já foi excluído na limpeza (só conta como remoção).
@@ -263,7 +263,7 @@ def run_quality_gate(
             df, below, ALERT_COLS_TEMPO_ABAIXO
         )
         result.blocking_reasons.append(
-            f"{result.tempo_below_min_count} análise(s) com Tempo menor que 3 minutos"
+            f"{result.tempo_below_min_count} análise(s) com Tempo menor que 1 minuto e 30 segundos"
         )
 
     return result

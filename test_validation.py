@@ -91,7 +91,7 @@ def test_auto_fix_pendencias_and_gate_ok():
 def test_gate_blocks_tempo_and_processing():
     df = pd.DataFrame(
         [
-            _base_row(**{COL_ANALISTA_BRQC: "Ana", COL_TEMPO: "00:01:00"}),  # < 3 min
+            _base_row(**{COL_ANALISTA_BRQC: "Ana", COL_TEMPO: "00:01:00"}),  # < 1:30
             _base_row(**{COL_ANALISTA_BRQC: "Bob", COL_TEMPO: ""}),  # vazio
             _base_row(
                 **{
@@ -120,6 +120,24 @@ def test_gate_blocks_tempo_and_processing():
     payload = build_result_payload(creport, gate)
     assert payload["is_valid"] is False
     assert payload["auto_fixed_count"] == 0
+
+
+def test_tempo_minimo_threshold_1m30s():
+    """Tempo < 1:30 bloqueia; 1:30 e acima passam (regra inclusiva no mínimo)."""
+    df = pd.DataFrame(
+        [
+            _base_row(**{COL_ANALISTA_BRQC: "A", COL_TEMPO: "00:01:29"}),  # rejeita
+            _base_row(**{COL_ANALISTA_BRQC: "B", COL_TEMPO: "00:01:30"}),  # aceita
+            _base_row(**{COL_ANALISTA_BRQC: "C", COL_TEMPO: "00:02:00"}),  # aceita
+        ]
+    )
+    cleaned, creport = clean_dataframe(df)
+    _, gate = validate_and_enrich(cleaned, creport)
+
+    assert gate.tempo_below_min_count == 1
+    assert gate.is_valid is False
+    assert COL_ANALISTA_BRQC in gate.tempo_below_min_items[0]
+    assert gate.tempo_below_min_items[0][COL_ANALISTA_BRQC] == "A"
 
 
 def test_trigger_unknown_does_not_block():
@@ -172,6 +190,8 @@ def main() -> None:
     print("auto_fix + gate OK")
     test_gate_blocks_tempo_and_processing()
     print("bloqueios tempo/processing OK")
+    test_tempo_minimo_threshold_1m30s()
+    print("threshold tempo 1:30 OK")
     test_trigger_unknown_does_not_block()
     print("trigger unknown não bloqueia OK")
     test_tipo_qc_invalid_only_counts_as_removal()
