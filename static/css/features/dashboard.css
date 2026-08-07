@@ -1,4 +1,4 @@
-/* Dashboard feature — Notion-like panels */
+/* Dashboard feature — Notion-like panels + toolbar + chart grid */
 
 .dash-card {
   background: var(--qc-surface);
@@ -53,7 +53,7 @@
   background: var(--qc-surface);
   border: 1px solid var(--qc-border);
   border-radius: var(--qc-radius-lg);
-  padding: var(--qc-space-6) var(--qc-space-6);
+  padding: var(--qc-space-6);
   box-shadow: var(--qc-shadow-sm);
 }
 
@@ -70,4 +70,105 @@
 .dash-table {
   margin-bottom: 0;
   font-size: var(--qc-fs-sm);
+}
+
+/* Toolbar */
+.dash-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--qc-space-3);
+  padding: var(--qc-space-3) var(--qc-space-4);
+  margin-bottom: var(--qc-space-5);
+  background: var(--qc-surface);
+  border: 1px solid var(--qc-border);
+  border-radius: var(--qc-radius-lg);
+  box-shadow: var(--qc-shadow-sm);
+}
+
+.dash-toolbar__label {
+  font-size: var(--qc-fs-sm);
+  font-weight: var(--qc-fw-medium);
+  color: var(--qc-text-muted);
+}
+
+.dash-toolbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qc-space-2);
+}
+
+.dash-toolbar__btn {
+  border: 1px solid var(--qc-border);
+  background: var(--qc-surface);
+  color: var(--qc-text);
+  border-radius: var(--qc-radius);
+  padding: 0.45rem 0.85rem;
+  font-size: var(--qc-fs-sm);
+  font-weight: var(--qc-fw-medium);
+  cursor: pointer;
+  transition:
+    background-color var(--qc-duration-fast) var(--qc-ease),
+    border-color var(--qc-duration-fast) var(--qc-ease),
+    color var(--qc-duration-fast) var(--qc-ease);
+}
+
+.dash-toolbar__btn:hover {
+  background: var(--qc-brand-soft);
+  border-color: var(--qc-brand);
+  color: var(--qc-brand);
+}
+
+.dash-toolbar__btn--primary {
+  background: var(--qc-brand);
+  border-color: var(--qc-brand);
+  color: var(--qc-text-inverse);
+}
+
+.dash-toolbar__btn--primary:hover {
+  background: var(--qc-brand-hover);
+  color: var(--qc-text-inverse);
+}
+
+/* Chart grid */
+.dash-charts-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--qc-space-5);
+  margin-bottom: var(--qc-space-6);
+}
+
+@media (min-width: 992px) {
+  .dash-charts-grid--2 {
+    grid-template-columns: 1.4fr 1fr;
+  }
+
+  .dash-charts-grid--split {
+    grid-template-columns: 1.2fr 1fr;
+  }
+}
+
+.dash-charts-grid__full {
+  grid-column: 1 / -1;
+}
+
+#dashboard-export-root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--qc-space-5);
+}
+
+@media print {
+  .navbar,
+  .dash-toolbar,
+  .qc-chart-card__actions,
+  .qc-page-header__actions {
+    display: none !important;
+  }
+
+  .qc-chart-card {
+    break-inside: avoid;
+    box-shadow: none;
+  }
 }

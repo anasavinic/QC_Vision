@@ -1,13 +1,13 @@
 {% extends "layouts/base.html" %}
 {% from "components/ui/_page_header.html" import page_header %}
 {% from "components/ui/_data_table.html" import data_table %}
-{% from "components/charts/_chart_block.html" import chart_block %}
+{% from "components/charts/_chart_card.html" import chart_card %}
 {% from "features/dashboard/_section.html" import dash_section %}
 
 {% block title %}Análise por site — QC Vision{% endblock %}
 
 {% block content %}
-<div class="py-4">
+<div class="py-4" id="dashboard-export-root">
   {% call page_header(
     title='Análise por site',
     breadcrumb='<a href="' ~ url_for('dashboard') ~ '">Dashboards</a> / Análise por site'
@@ -16,12 +16,21 @@
     <a href="{{ url_for('result') }}" class="btn btn-outline-secondary btn-sm">Validação</a>
   {% endcall %}
 
+  {% include "features/dashboard/_toolbar.html" %}
+
   {% set clear_url = url_for('dashboard_sites') %}
   {% include "features/dashboard/_filters.html" %}
 
-  {% call dash_section('Top 10 sites — quantidade de análises') %}
-    {{ chart_block(charts.top_sites, 'Top 10 sites', 'chart-top-sites', 'Sem dados de site para os filtros atuais.') }}
-  {% endcall %}
+  <div class="dash-charts-grid mb-4">
+    <div class="dash-charts-grid__full">
+      {{ chart_card(
+        'top-sites',
+        'Top 10 sites — quantidade de análises',
+        'Barras horizontais com os sites de maior volume. Tooltip, zoom e exportação disponíveis no card.',
+        True
+      ) }}
+    </div>
+  </div>
 
   {% call dash_section('Tabela detalhada por Site ID') %}
     {% call data_table(table_id='dt-sites', page_size=25, empty_text='Nenhum site para os filtros selecionados.') %}
@@ -52,4 +61,13 @@
     </p>
   {% endcall %}
 </div>
+
+{% include "features/dashboard/_chart_expand.html" %}
+
+<script type="application/json" id="qc-data-top-sites">{{ top_sites | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+{% include "features/dashboard/_chart_scripts.html" %}
+<script src="{{ url_for('static', filename='js/features/dashboard/sites-charts.js') }}"></script>
 {% endblock %}

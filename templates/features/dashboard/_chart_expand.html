@@ -1,0 +1,12 @@
+{# Shared expand modal for charts (one per page) #}
+<div id="qc-chart-expand" class="qc-chart-expand" aria-hidden="true">
+  <div class="qc-chart-expand__panel" role="dialog" aria-modal="true" aria-labelledby="qc-chart-expand-title">
+    <div class="qc-chart-expand__header">
+      <h2 class="qc-chart-expand__title" id="qc-chart-expand-title"></h2>
+      <button type="button" class="qc-chart-card__btn" data-qc-chart-expand-close aria-label="Fechar">Fechar</button>
+    </div>
+    <div class="qc-chart-expand__body">
+      <canvas id="qc-chart-expand-canvas"></canvas>
+    </div>
+  </div>
+</div>

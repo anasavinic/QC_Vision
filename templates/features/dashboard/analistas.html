@@ -1,13 +1,13 @@
 {% extends "layouts/base.html" %}
 {% from "components/ui/_page_header.html" import page_header %}
 {% from "components/ui/_data_table.html" import data_table %}
-{% from "components/charts/_chart_block.html" import chart_block %}
+{% from "components/charts/_chart_card.html" import chart_card %}
 {% from "features/dashboard/_section.html" import dash_section %}
 
 {% block title %}Performance dos analistas — QC Vision{% endblock %}
 
 {% block content %}
-<div class="py-4">
+<div class="py-4" id="dashboard-export-root">
   {% call page_header(
     title='Performance dos analistas',
     breadcrumb='<a href="' ~ url_for('dashboard') ~ '">Dashboards</a> / Performance dos analistas'
@@ -16,12 +16,34 @@
     <a href="{{ url_for('result') }}" class="btn btn-outline-secondary btn-sm">Validação</a>
   {% endcall %}
 
+  {% include "features/dashboard/_toolbar.html" %}
+
   {% set clear_url = url_for('dashboard_analistas') %}
   {% include "features/dashboard/_filters.html" %}
 
-  {% call dash_section('Ranking — Top 10 por média de itens analisados') %}
-    {{ chart_block(charts.ranking, 'Ranking dos analistas', 'chart-ranking-analistas', 'Sem dados para o ranking com os filtros atuais.') }}
-  {% endcall %}
+  <div class="dash-charts-grid">
+    <div class="dash-charts-grid__full">
+      {{ chart_card(
+        'ranking',
+        'Ranking Top 10 — média de itens analisados',
+        'Barras: média de itens. Linhas: pendências e tempo médio (min). Passe o mouse para detalhes; use a roda do mouse para zoom.',
+        True
+      ) }}
+    </div>
+  </div>
+
+  <div class="dash-charts-grid dash-charts-grid--split mb-4">
+    {{ chart_card(
+      'templates',
+      'Templates mais utilizados',
+      'Distribuição por Template Name (quantidade de ocorrências).'
+    ) }}
+    {{ chart_card(
+      'atividades',
+      'Distribuição por tipo de atividade',
+      'Participação de cada tipo de atividade no filtro atual.'
+    ) }}
+  </div>
 
   {% call dash_section('Tabela detalhada') %}
     {% call data_table(table_id='dt-analistas-detalhe', page_size=25, empty_text='Nenhum registro para os filtros selecionados.') %}
@@ -54,14 +76,9 @@
     {% endcall %}
   {% endcall %}
 
-  <div class="row g-4">
+  <div class="row g-4 mt-1">
     <div class="col-lg-7">
-      {% call dash_section('Templates mais utilizados', 'dash-section h-100') %}
-        {% if charts.templates %}
-        <div class="dash-chart-wrap mb-3">
-          <img src="{{ charts.templates }}" alt="Distribuição de templates" class="dash-chart-img" id="chart-templates">
-        </div>
-        {% endif %}
+      {% call dash_section('Detalhe — Templates', 'dash-section h-100') %}
         {% call data_table(table_id='dt-templates', page_size=15, empty_text='Sem dados de template.') %}
           <thead>
             <tr>
@@ -81,12 +98,7 @@
       {% endcall %}
     </div>
     <div class="col-lg-5">
-      {% call dash_section('Distribuição por tipo de atividade', 'dash-section h-100') %}
-        {% if charts.atividades %}
-        <div class="dash-chart-wrap mb-3">
-          <img src="{{ charts.atividades }}" alt="Distribuição por atividade" class="dash-chart-img" id="chart-atividades">
-        </div>
-        {% endif %}
+      {% call dash_section('Detalhe — Atividades', 'dash-section h-100') %}
         {% call data_table(table_id='dt-atividades', page_size=15, empty_text='Sem dados de atividade.') %}
           <thead>
             <tr>
@@ -107,4 +119,15 @@
     </div>
   </div>
 </div>
+
+{% include "features/dashboard/_chart_expand.html" %}
+
+<script type="application/json" id="qc-data-ranking">{{ ranking | tojson }}</script>
+<script type="application/json" id="qc-data-templates">{{ templates | tojson }}</script>
+<script type="application/json" id="qc-data-atividades">{{ atividades | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+{% include "features/dashboard/_chart_scripts.html" %}
+<script src="{{ url_for('static', filename='js/features/dashboard/analistas-charts.js') }}"></script>
 {% endblock %}

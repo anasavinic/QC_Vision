@@ -1,0 +1,30 @@
+{# ChartCard — interactive Chart.js shell
+   Usage:
+     {% from "components/charts/_chart_card.html" import chart_card %}
+     {{ chart_card(chart_id='ranking', title='...', description='...', tall=True) }}
+#}
+{% macro chart_card(chart_id, title, description=None, tall=False) -%}
+<article class="qc-chart-card{% if tall %} qc-chart-card--tall{% endif %}"
+         data-qc-chart-card
+         data-chart-id="{{ chart_id }}">
+  <header class="qc-chart-card__header">
+    <div class="qc-chart-card__titles">
+      <h3 class="qc-chart-card__title">{{ title }}</h3>
+      {% if description %}<p class="qc-chart-card__desc">{{ description }}</p>{% endif %}
+    </div>
+    <div class="qc-chart-card__actions">
+      <button type="button" class="qc-chart-card__btn" data-qc-chart-reset title="Resetar zoom">Reset zoom</button>
+      <button type="button" class="qc-chart-card__btn" data-qc-chart-png>PNG</button>
+      <button type="button" class="qc-chart-card__btn" data-qc-chart-svg>SVG</button>
+      <button type="button" class="qc-chart-card__btn" data-qc-chart-xlsx>Excel</button>
+      <button type="button" class="qc-chart-card__btn" data-qc-chart-expand>Expandir</button>
+    </div>
+  </header>
+  <div class="qc-chart-card__body">
+    <div class="qc-chart-card__canvas-wrap">
+      <canvas id="chart-{{ chart_id }}" aria-label="{{ title }}" role="img"></canvas>
+    </div>
+    <div class="qc-chart-card__empty" data-qc-chart-empty hidden>Sem dados para exibir.</div>
+  </div>
+</article>
+{%- endmacro %}
