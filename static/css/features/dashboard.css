@@ -1,5 +1,231 @@
 /* Dashboard feature — Notion-like panels + toolbar + chart grid */
 
+/* ——— Hub (choose dashboard) ——— */
+.dash-hub {
+  padding: var(--qc-space-8) 0 var(--qc-space-12);
+  max-width: 52rem;
+  margin: 0 auto;
+}
+
+.dash-hub .qc-page-header {
+  margin-bottom: var(--qc-space-8);
+  align-items: center;
+}
+
+.dash-hub .qc-page-header__title {
+  font-size: var(--qc-fs-2xl);
+  letter-spacing: -0.03em;
+}
+
+.dash-hub .qc-page-header__subtitle {
+  margin-top: var(--qc-space-2);
+  font-size: var(--qc-fs-md);
+  max-width: 36rem;
+}
+
+.dash-hub .qc-page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qc-space-2);
+  align-items: center;
+}
+
+.dash-hub__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--qc-space-5);
+  align-items: stretch;
+}
+
+.dash-hub__grid.is-ready .dash-hub-card {
+  /* entrance handled below when JS marks grid ready */
+}
+
+.dash-hub-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 15.5rem;
+  padding: var(--qc-space-6) var(--qc-space-6) var(--qc-space-5);
+  background: var(--qc-surface);
+  border: 1px solid var(--qc-border);
+  border-radius: var(--qc-radius-lg);
+  box-shadow: var(--qc-shadow-sm);
+  color: var(--qc-text);
+  text-decoration: none;
+  outline: none;
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform var(--qc-duration) var(--qc-ease),
+    border-color var(--qc-duration-fast) var(--qc-ease),
+    box-shadow var(--qc-duration) var(--qc-ease),
+    background-color var(--qc-duration-fast) var(--qc-ease);
+}
+
+.dash-hub__grid.is-animating .dash-hub-card {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity var(--qc-duration-slow) var(--qc-ease),
+    transform var(--qc-duration) var(--qc-ease),
+    border-color var(--qc-duration-fast) var(--qc-ease),
+    box-shadow var(--qc-duration) var(--qc-ease),
+    background-color var(--qc-duration-fast) var(--qc-ease);
+}
+
+.dash-hub__grid.is-animating.is-ready .dash-hub-card {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dash-hub__grid.is-animating .dash-hub-card:nth-child(1) {
+  transition-delay: 40ms;
+}
+
+.dash-hub__grid.is-animating .dash-hub-card:nth-child(2) {
+  transition-delay: 100ms;
+}
+
+.dash-hub-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--qc-brand);
+  opacity: 0;
+  transition: opacity var(--qc-duration-fast) var(--qc-ease);
+}
+
+.dash-hub-card:hover,
+.dash-hub-card:focus-visible {
+  border-color: var(--qc-brand);
+  box-shadow: var(--qc-shadow);
+  background: var(--qc-surface);
+  color: var(--qc-text);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+
+.dash-hub-card:hover::before,
+.dash-hub-card:focus-visible::before {
+  opacity: 1;
+}
+
+.dash-hub-card:focus-visible {
+  box-shadow: var(--qc-shadow), 0 0 0 3px var(--qc-brand-ring);
+}
+
+.dash-hub-card__top {
+  display: flex;
+  align-items: center;
+  gap: var(--qc-space-3);
+  margin-bottom: var(--qc-space-4);
+}
+
+.dash-hub-card__index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--qc-radius);
+  background: var(--qc-brand-soft);
+  color: var(--qc-brand);
+  font-size: var(--qc-fs-xs);
+  font-weight: var(--qc-fw-semibold);
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.dash-hub-card__kicker {
+  font-size: var(--qc-fs-xs);
+  font-weight: var(--qc-fw-medium);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--qc-text-muted);
+}
+
+.dash-hub-card__title {
+  margin: 0 0 var(--qc-space-3);
+  font-size: var(--qc-fs-xl);
+  font-weight: var(--qc-fw-semibold);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--qc-text);
+}
+
+.dash-hub-card__desc {
+  margin: 0;
+  flex: 1 1 auto;
+  font-size: var(--qc-fs-sm);
+  line-height: 1.55;
+  color: var(--qc-text-muted);
+}
+
+.dash-hub-card__affordance {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: var(--qc-space-5);
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: var(--qc-surface-muted);
+  color: var(--qc-brand);
+  align-self: flex-end;
+  transition:
+    background-color var(--qc-duration-fast) var(--qc-ease),
+    color var(--qc-duration-fast) var(--qc-ease),
+    transform var(--qc-duration-fast) var(--qc-ease);
+}
+
+.dash-hub-card:hover .dash-hub-card__affordance,
+.dash-hub-card:focus-visible .dash-hub-card__affordance {
+  background: var(--qc-brand);
+  color: var(--qc-text-inverse);
+  transform: translateX(2px);
+}
+
+@media (max-width: 767.98px) {
+  .dash-hub {
+    padding-top: var(--qc-space-6);
+    max-width: none;
+  }
+
+  .dash-hub__grid {
+    grid-template-columns: 1fr;
+    gap: var(--qc-space-4);
+  }
+
+  .dash-hub-card {
+    min-height: 0;
+  }
+
+  .dash-hub .qc-page-header__actions {
+    width: 100%;
+  }
+
+  .dash-hub .qc-page-header__actions .qc-btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-hub-card {
+    opacity: 1;
+    transform: none;
+    transition: border-color var(--qc-duration-fast) var(--qc-ease),
+      box-shadow var(--qc-duration-fast) var(--qc-ease);
+  }
+
+  .dash-hub-card:hover,
+  .dash-hub-card:focus-visible {
+    transform: none;
+  }
+}
+
+/* Legacy alias (unused by hub; kept harmless) */
 .dash-card {
   background: var(--qc-surface);
   border: 1px solid var(--qc-border);
@@ -7,16 +233,6 @@
   padding: var(--qc-space-8);
   color: var(--qc-text);
   box-shadow: var(--qc-shadow-sm);
-  transition:
-    border-color var(--qc-duration-fast) var(--qc-ease),
-    box-shadow var(--qc-duration-fast) var(--qc-ease),
-    background-color var(--qc-duration-fast) var(--qc-ease);
-}
-
-.dash-card:hover {
-  border-color: var(--qc-border-strong);
-  box-shadow: var(--qc-shadow);
-  background: var(--qc-surface);
 }
 
 .dash-card-kicker {
@@ -53,8 +269,13 @@
   background: var(--qc-surface);
   border: 1px solid var(--qc-border);
   border-radius: var(--qc-radius-lg);
-  padding: var(--qc-space-6);
+  padding: var(--qc-space-5) var(--qc-space-5);
   box-shadow: var(--qc-shadow-sm);
+  min-width: 0;
+}
+
+.dash-section .qc-dt {
+  margin-top: var(--qc-space-2);
 }
 
 .dash-chart-wrap {

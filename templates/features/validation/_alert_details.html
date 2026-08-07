@@ -2,7 +2,7 @@
 {% from "components/ui/_data_table.html" import data_table %}
 
 <h2 class="h5 mb-3">Remoções por regra de limpeza</h2>
-{% call data_table(table_id='dt-removals', page_size=20, empty_text='Nenhuma regra aplicada.') %}
+{% call data_table(table_id='dt-removals', compact=True, empty_text='Nenhuma regra aplicada.') %}
   <thead>
     <tr>
       <th>Regra</th>
@@ -24,7 +24,7 @@
 {% if report.tempo_empty_items %}
 <h2 class="h5 mt-5 mb-2">Amostra — Tempo vazio</h2>
 <p class="small text-muted mb-3">Revise estes casos no DataLink.</p>
-{% call data_table(table_id='dt-tempo-empty', page_size=15) %}
+{% call data_table(table_id='dt-tempo-empty') %}
   <thead>
     <tr>
       {% for key in report.tempo_empty_items[0].keys() %}
@@ -47,7 +47,7 @@
 {% if report.tempo_below_min_items %}
 <h2 class="h5 mt-5 mb-2">Amostra — Tempo &lt; 1 min 30 s</h2>
 <p class="small text-muted mb-3">Revise estes casos no DataLink.</p>
-{% call data_table(table_id='dt-tempo-below', page_size=15) %}
+{% call data_table(table_id='dt-tempo-below') %}
   <thead>
     <tr>
       {% for key in report.tempo_below_min_items[0].keys() %}
@@ -70,7 +70,7 @@
 {% if report.processing_items %}
 <h2 class="h5 mt-5 mb-2">Registros em Processing</h2>
 <p class="small text-muted mb-3">Aguarde a conclusão no DataLink ou corrija o status.</p>
-{% call data_table(table_id='dt-processing', page_size=15) %}
+{% call data_table(table_id='dt-processing') %}
   <thead>
     <tr>
       {% for key in report.processing_items[0].keys() %}

@@ -1,6 +1,7 @@
-{# DataTable shell — caller provides <thead> + <tbody> rows inside table #}
-{% macro data_table(table_id='qc-dt', searchable=True, page_size=25, empty_text='Nenhum registro.') -%}
-<div class="qc-dt" data-qc-datatable id="{{ table_id }}" data-page-size="{{ page_size }}">
+{# DataTable shell — caller provides <thead> + <tbody> rows inside table.
+   Continuous scroll (no pagination). page_size kept for call-site compat (ignored). #}
+{% macro data_table(table_id='qc-dt', searchable=True, page_size=25, empty_text='Nenhum registro.', compact=False) -%}
+<div class="qc-dt{% if compact %} qc-dt--compact{% endif %}" data-qc-datatable id="{{ table_id }}">
   {% include "components/ui/_table_toolbar.html" %}
   <div class="qc-dt__frame">
     <div class="qc-dt__scroll">
@@ -10,6 +11,5 @@
       <div class="qc-dt__empty" data-qc-dt-empty hidden>{{ empty_text }}</div>
     </div>
   </div>
-  {% include "components/ui/_table_pagination.html" %}
 </div>
 {%- endmacro %}

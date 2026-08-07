@@ -33,6 +33,7 @@ COPY app.py \
      columns.py \
      dashboard_metrics.py \
      dashboard_charts.py \
+     report_store.py \
      entrypoint.sh \
      ./
 COPY templates/ ./templates/

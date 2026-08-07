@@ -15,12 +15,15 @@ html.qc-loading-active body {
 main.container {
   padding-top: var(--qc-space-6);
   padding-bottom: var(--qc-space-12);
-  max-width: 1100px;
+  max-width: min(1480px, 100%);
+  padding-left: clamp(0.75rem, 2vw, 1.5rem);
+  padding-right: clamp(0.75rem, 2vw, 1.5rem);
 }
 
-.navbar {
-  box-shadow: var(--qc-shadow-sm);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+@media (min-width: 1400px) {
+  main.container {
+    max-width: 1560px;
+  }
 }
 
 .navbar.bg-dark {

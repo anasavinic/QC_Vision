@@ -46,7 +46,7 @@
   </div>
 
   {% call dash_section('Tabela detalhada') %}
-    {% call data_table(table_id='dt-analistas-detalhe', page_size=25, empty_text='Nenhum registro para os filtros selecionados.') %}
+    {% call data_table(table_id='dt-analistas-detalhe', empty_text='Nenhum registro para os filtros selecionados.') %}
       <thead>
         <tr>
           <th>Analista BRQC</th>
@@ -79,7 +79,7 @@
   <div class="row g-4 mt-1">
     <div class="col-lg-7">
       {% call dash_section('Detalhe — Templates', 'dash-section h-100') %}
-        {% call data_table(table_id='dt-templates', page_size=15, empty_text='Sem dados de template.') %}
+        {% call data_table(table_id='dt-templates', compact=True, empty_text='Sem dados de template.') %}
           <thead>
             <tr>
               <th>Template Name</th>
@@ -99,7 +99,7 @@
     </div>
     <div class="col-lg-5">
       {% call dash_section('Detalhe — Atividades', 'dash-section h-100') %}
-        {% call data_table(table_id='dt-atividades', page_size=15, empty_text='Sem dados de atividade.') %}
+        {% call data_table(table_id='dt-atividades', compact=True, empty_text='Sem dados de atividade.') %}
           <thead>
             <tr>
               <th>Tipo de atividade</th>

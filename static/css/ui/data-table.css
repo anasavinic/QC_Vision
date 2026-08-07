@@ -1,10 +1,11 @@
-/* DataTable — Notion-like database shell */
+/* DataTable — Notion / Excel Online continuous scroll */
 
 .qc-dt {
   display: flex;
   flex-direction: column;
   gap: var(--qc-space-3);
   width: 100%;
+  min-width: 0;
 }
 
 .qc-dt__toolbar {
@@ -42,12 +43,14 @@
   background: var(--qc-surface);
   box-shadow: var(--qc-shadow-sm);
   overflow: hidden;
+  min-width: 0;
 }
 
 .qc-dt__scroll {
   max-height: var(--qc-table-max-height);
   overflow: auto;
   width: 100%;
+  overscroll-behavior: contain;
 }
 
 .qc-dt__table {
@@ -57,7 +60,7 @@
   margin: 0;
   font-size: var(--qc-fs-sm);
   color: var(--qc-text);
-  min-width: 40rem;
+  table-layout: auto;
 }
 
 .qc-dt__table thead th {
@@ -66,26 +69,28 @@
   z-index: var(--qc-z-sticky);
   background: var(--qc-surface-muted);
   color: var(--qc-text-muted);
-  font-weight: var(--qc-fw-medium);
+  font-weight: var(--qc-fw-semibold);
   font-size: var(--qc-fs-xs);
-  text-transform: none;
-  letter-spacing: 0;
+  letter-spacing: 0.01em;
   text-align: left;
-  padding: 0.65rem 0.9rem;
-  border-bottom: 1px solid var(--qc-border);
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid var(--qc-border-strong, var(--qc-border));
   white-space: nowrap;
   user-select: none;
+  box-shadow: 0 1px 0 var(--qc-border);
 }
 
 .qc-dt__table tbody td {
-  padding: 0.7rem 0.9rem;
+  padding: 0.55rem 0.85rem;
   border-bottom: 1px solid var(--qc-border);
   vertical-align: middle;
-  height: var(--qc-table-row-h);
+  min-height: var(--qc-table-row-h);
   background: var(--qc-surface);
+  line-height: 1.35;
+  word-break: break-word;
 }
 
-.qc-dt__table tbody tr:nth-child(even) td {
+.qc-dt__table tbody tr.qc-dt__row--alt td {
   background: var(--qc-surface-muted);
 }
 
@@ -93,8 +98,36 @@
   background: var(--qc-surface-hover);
 }
 
+.qc-dt__table tbody tr.is-hidden {
+  display: none;
+}
+
 .qc-dt__table tbody tr:last-child td {
   border-bottom: none;
+}
+
+/* Proportional columns */
+.qc-dt__col--sm {
+  width: 1%;
+  white-space: nowrap;
+  max-width: 7.5rem;
+}
+
+.qc-dt__col--num {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  max-width: 8.5rem;
+}
+
+.qc-dt__col--md {
+  max-width: 14rem;
+}
+
+.qc-dt__col--lg {
+  min-width: 9rem;
+  max-width: 26rem;
 }
 
 .qc-dt__th {
@@ -123,42 +156,29 @@
   font-size: var(--qc-fs-sm);
 }
 
-.qc-dt__pagination {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--qc-space-3);
-  font-size: var(--qc-fs-sm);
-  color: var(--qc-text-muted);
-}
-
-.qc-dt__pager {
-  display: flex;
-  gap: var(--qc-space-2);
-  align-items: center;
-}
-
-.qc-dt__pager-btn {
-  border: 1px solid var(--qc-border);
-  background: var(--qc-surface);
-  color: var(--qc-text);
-  border-radius: var(--qc-radius);
-  padding: 0.35rem 0.65rem;
-  font-size: var(--qc-fs-sm);
-  cursor: pointer;
-}
-
-.qc-dt__pager-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.qc-dt__pager-btn:hover:not(:disabled) {
-  background: var(--qc-surface-muted);
-}
-
 .qc-dt__table td.text-end,
 .qc-dt__table th.text-end {
   text-align: right;
+}
+
+/* Compact tables (few columns) stay comfortable */
+.qc-dt--compact .qc-dt__scroll {
+  max-height: min(22rem, var(--qc-table-max-height));
+}
+
+/* Last-resort horizontal scroll on narrow viewports */
+@media (max-width: 768px) {
+  .qc-dt__scroll {
+    max-height: min(70vh, 32rem);
+  }
+
+  .qc-dt__col--lg {
+    min-width: 7rem;
+    max-width: 16rem;
+  }
+
+  .qc-dt__table thead th,
+  .qc-dt__table tbody td {
+    padding: 0.5rem 0.65rem;
+  }
 }

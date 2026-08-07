@@ -31,7 +31,7 @@
   {% set excluded = report.excluded_rows or [] %}
   {% set display_cols = excluded_display_columns if excluded_display_columns is defined else [] %}
 
-  {% call data_table(table_id='dt-excluded', page_size=20, empty_text='Nenhum registro excluído na limpeza.') %}
+  {% call data_table(table_id='dt-excluded', empty_text='Nenhum registro excluído na limpeza.') %}
     <thead>
       <tr>
         {% for col in display_cols %}

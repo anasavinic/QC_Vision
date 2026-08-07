@@ -1,0 +1,102 @@
+/* Navbar — brand identity for TIM QC (authenticated shell) */
+
+.qc-navbar {
+  box-shadow: var(--qc-shadow-sm);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.qc-navbar .container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.qc-navbar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+  margin-right: 1rem;
+  text-decoration: none;
+  white-space: normal;
+  max-width: min(100%, 22rem);
+}
+
+.qc-navbar__brand:hover,
+.qc-navbar__brand:focus {
+  opacity: 0.95;
+}
+
+.qc-navbar__brand-mark {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.45rem;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.qc-navbar__brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  line-height: 1.2;
+  min-width: 0;
+}
+
+.qc-navbar__brand-title {
+  font-size: 1.05rem;
+  font-weight: var(--qc-fw-semibold);
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.qc-navbar__brand-subtitle {
+  font-size: 0.68rem;
+  font-weight: var(--qc-fw-medium);
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.62);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qc-navbar__nav {
+  gap: 0.15rem;
+}
+
+.qc-navbar__nav .nav-link {
+  font-size: var(--qc-fs-sm);
+  font-weight: var(--qc-fw-medium);
+  padding: 0.45rem 0.7rem !important;
+  border-radius: var(--qc-radius);
+}
+
+.qc-navbar__nav .nav-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.qc-navbar__logout {
+  opacity: 0.85;
+}
+
+@media (max-width: 575.98px) {
+  .qc-navbar__brand {
+    max-width: calc(100% - 0.5rem);
+  }
+
+  .qc-navbar__brand-subtitle {
+    white-space: normal;
+  }
+
+  .qc-navbar__nav {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}

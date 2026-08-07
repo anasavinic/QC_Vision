@@ -1,35 +1,48 @@
-/* Table base — foundation for future dashboard tables */
+/* Legacy table base — aligned with DataTable readability */
 
 .qc-table-wrap {
-  overflow-x: auto;
+  overflow: auto;
+  max-height: var(--qc-table-max-height);
   border: 1px solid var(--qc-border);
-  border-radius: var(--qc-radius);
+  border-radius: var(--qc-radius-lg);
   background: var(--qc-surface);
+  box-shadow: var(--qc-shadow-sm);
 }
 
 .qc-table {
   width: 100%;
   margin: 0;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: var(--qc-fs-sm);
   color: var(--qc-text);
+  table-layout: auto;
 }
 
 .qc-table th,
 .qc-table td {
-  padding: var(--qc-space-3) var(--qc-space-4);
+  padding: 0.55rem 0.85rem;
   border-bottom: 1px solid var(--qc-border);
   text-align: left;
   vertical-align: middle;
+  line-height: 1.35;
 }
 
 .qc-table th {
+  position: sticky;
+  top: 0;
+  z-index: var(--qc-z-sticky);
   font-weight: var(--qc-fw-semibold);
   color: var(--qc-text-muted);
   background: var(--qc-surface-muted);
   font-size: var(--qc-fs-xs);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 1px 0 var(--qc-border);
+}
+
+.qc-table tbody tr:nth-child(even) td {
+  background: var(--qc-surface-muted);
 }
 
 .qc-table tbody tr:last-child td {
@@ -37,5 +50,12 @@
 }
 
 .qc-table tbody tr:hover td {
-  background: var(--qc-brand-soft);
+  background: var(--qc-surface-hover);
+}
+
+.qc-table td.text-end,
+.qc-table th.text-end {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }

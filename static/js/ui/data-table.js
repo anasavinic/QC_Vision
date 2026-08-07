@@ -1,8 +1,42 @@
 /**
- * QCDataTable — sticky header shell, search, pagination, column resize.
+ * QCDataTable — sticky header, continuous scroll, search, column resize.
+ * No pagination: all matching rows stay visible inside the scroll frame.
  */
 (function (global) {
   "use strict";
+
+  var NARROW_RE =
+    /status|a[cç][aã]o|^id$|site id|tipo de qc|dias|data|hora/i;
+  var WIDE_RE =
+    /analista|nome|template|motivo|detalhe|envolvidos|regra|produto|descri/i;
+  var NUM_RE =
+    /quantidade|qtd|m[eé]dia|media|tempo|removidas|itens|pend[eê]ncias|valor|min\)|%/i;
+
+  function columnSize(th) {
+    if (th.classList.contains("text-end")) return "num";
+    var label = (th.textContent || "").replace(/\s+/g, " ").trim();
+    if (NUM_RE.test(label)) return "num";
+    if (NARROW_RE.test(label)) return "sm";
+    if (WIDE_RE.test(label)) return "lg";
+    return "md";
+  }
+
+  function applyColumnHints(table) {
+    var headers = table.querySelectorAll("thead th");
+    var rows = table.querySelectorAll("tbody tr");
+    headers.forEach(function (th, colIdx) {
+      var size = columnSize(th);
+      th.classList.add("qc-dt__col", "qc-dt__col--" + size);
+      if (size === "num") th.classList.add("text-end");
+
+      rows.forEach(function (tr) {
+        var cell = tr.children[colIdx];
+        if (!cell) return;
+        cell.classList.add("qc-dt__col", "qc-dt__col--" + size);
+        if (size === "num") cell.classList.add("text-end");
+      });
+    });
+  }
 
   function initOne(root) {
     if (!root || root.dataset.ready === "1") return;
@@ -13,15 +47,11 @@
     var search = root.querySelector("[data-qc-dt-search]");
     var countEl = root.querySelector("[data-qc-dt-count]");
     var emptyEl = root.querySelector("[data-qc-dt-empty]");
-    var pageInfo = root.querySelector("[data-qc-dt-page-info]");
-    var prevBtn = root.querySelector("[data-qc-dt-prev]");
-    var nextBtn = root.querySelector("[data-qc-dt-next]");
-    var pageSize = parseInt(root.getAttribute("data-page-size") || "25", 10) || 25;
-    var page = 1;
 
     if (!tbody) return;
 
     var allRows = Array.prototype.slice.call(tbody.querySelectorAll("tr"));
+    applyColumnHints(table);
 
     function visibleRows() {
       var q = ((search && search.value) || "").trim().toLowerCase();
@@ -35,16 +65,20 @@
     function render() {
       var rows = visibleRows();
       var total = rows.length;
-      var pages = Math.max(1, Math.ceil(total / pageSize));
-      if (page > pages) page = pages;
-      var start = (page - 1) * pageSize;
-      var end = start + pageSize;
-
-      allRows.forEach(function (tr) {
-        tr.style.display = "none";
+      var matchSet = Object.create(null);
+      rows.forEach(function (tr, i) {
+        matchSet[allRows.indexOf(tr)] = i;
       });
-      rows.slice(start, end).forEach(function (tr) {
-        tr.style.display = "";
+
+      allRows.forEach(function (tr, idx) {
+        var order = matchSet[idx];
+        var match = order !== undefined;
+        tr.classList.toggle("is-hidden", !match);
+        if (match) {
+          tr.classList.toggle("qc-dt__row--alt", order % 2 === 1);
+        } else {
+          tr.classList.remove("qc-dt__row--alt");
+        }
       });
 
       if (countEl) {
@@ -53,34 +87,10 @@
       }
       if (emptyEl) emptyEl.hidden = total > 0;
       if (table) table.style.display = total > 0 ? "" : "none";
-
-      if (pageInfo) {
-        pageInfo.textContent =
-          total === 0
-            ? "—"
-            : "Página " + page + " de " + pages;
-      }
-      if (prevBtn) prevBtn.disabled = page <= 1 || total === 0;
-      if (nextBtn) nextBtn.disabled = page >= pages || total === 0;
     }
 
     if (search) {
-      search.addEventListener("input", function () {
-        page = 1;
-        render();
-      });
-    }
-    if (prevBtn) {
-      prevBtn.addEventListener("click", function () {
-        page -= 1;
-        render();
-      });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener("click", function () {
-        page += 1;
-        render();
-      });
+      search.addEventListener("input", render);
     }
 
     // Column resize
@@ -100,9 +110,10 @@
         var startW = th.offsetWidth;
 
         function onMove(ev) {
-          var w = Math.max(72, startW + (ev.pageX - startX));
+          var w = Math.max(56, startW + (ev.pageX - startX));
           th.style.width = w + "px";
           th.style.minWidth = w + "px";
+          th.style.maxWidth = "none";
         }
         function onUp() {
           handle.classList.remove("is-active");

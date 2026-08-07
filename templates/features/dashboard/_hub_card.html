@@ -1,10 +1,18 @@
-{# Hub navigation card #}
-{% macro hub_card(href, kicker, title, description) -%}
-<a href="{{ href }}" class="text-decoration-none">
-  <div class="dash-card h-100">
-    <div class="dash-card-kicker">{{ kicker }}</div>
-    <h2 class="h4 mb-2">{{ title }}</h2>
-    <p class="text-muted mb-0">{{ description }}</p>
+{# Hub navigation card — same destinations; visual shell only #}
+{% macro hub_card(href, kicker, title, description, index_label=None) -%}
+<a href="{{ href }}" class="dash-hub-card" data-dash-hub-card>
+  <div class="dash-hub-card__top">
+    {% if index_label %}
+    <span class="dash-hub-card__index" aria-hidden="true">{{ index_label }}</span>
+    {% endif %}
+    <span class="dash-hub-card__kicker">{{ kicker }}</span>
   </div>
+  <h2 class="dash-hub-card__title">{{ title }}</h2>
+  <p class="dash-hub-card__desc">{{ description }}</p>
+  <span class="dash-hub-card__affordance" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M7.5 4.5L12.5 10L7.5 15.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </span>
 </a>
 {%- endmacro %}
