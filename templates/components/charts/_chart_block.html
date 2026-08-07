@@ -1,0 +1,10 @@
+{# Reusable chart block #}
+{% macro chart_block(src=None, alt='', img_id=None, empty_text='Sem dados para os filtros atuais.') -%}
+{% if src %}
+<div class="dash-chart-wrap">
+  <img src="{{ src }}" alt="{{ alt }}" class="dash-chart-img"{% if img_id %} id="{{ img_id }}"{% endif %}>
+</div>
+{% else %}
+<p class="text-muted mb-0">{{ empty_text }}</p>
+{% endif %}
+{%- endmacro %}

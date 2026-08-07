@@ -1,0 +1,41 @@
+/* Table base — foundation for future dashboard tables */
+
+.qc-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--qc-border);
+  border-radius: var(--qc-radius);
+  background: var(--qc-surface);
+}
+
+.qc-table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: var(--qc-fs-sm);
+  color: var(--qc-text);
+}
+
+.qc-table th,
+.qc-table td {
+  padding: var(--qc-space-3) var(--qc-space-4);
+  border-bottom: 1px solid var(--qc-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.qc-table th {
+  font-weight: var(--qc-fw-semibold);
+  color: var(--qc-text-muted);
+  background: var(--qc-surface-muted);
+  font-size: var(--qc-fs-xs);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.qc-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.qc-table tbody tr:hover td {
+  background: var(--qc-brand-soft);
+}

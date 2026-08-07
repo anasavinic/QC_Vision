@@ -1,0 +1,20 @@
+{# Design System — Button
+   {{ button('Salvar', variant='primary', type='submit', attrs={'data-qc-submit': true}) }}
+   {{ button_link('Voltar', url_for('home'), variant='secondary') }}
+#}
+{% macro button(label, variant='primary', type='button', class_name='', disabled=False, attrs=None) -%}
+<button type="{{ type }}"
+        class="qc-btn qc-btn--{{ variant }}{% if class_name %} {{ class_name }}{% endif %}"
+        {% if disabled %}disabled{% endif %}
+        {% if attrs %}{% for k, v in attrs.items() %} {{ k }}="{{ v }}"{% endfor %}{% endif %}>
+  {{ label }}
+</button>
+{%- endmacro %}
+
+{% macro button_link(label, href, variant='secondary', class_name='', attrs=None) -%}
+<a href="{{ href }}"
+   class="qc-btn qc-btn--{{ variant }}{% if class_name %} {{ class_name }}{% endif %}"
+   {% if attrs %}{% for k, v in attrs.items() %} {{ k }}="{{ v }}"{% endfor %}{% endif %}>
+  {{ label }}
+</a>
+{%- endmacro %}

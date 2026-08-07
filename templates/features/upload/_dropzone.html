@@ -1,0 +1,39 @@
+{# Feature upload — dropzone markup #}
+<div class="qc-dropzone" data-qc-dropzone data-state="idle" tabindex="0">
+  <input type="file"
+         class="qc-dropzone__input"
+         id="file"
+         name="file"
+         accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+
+  <div class="qc-dropzone__idle">
+    <div class="qc-dropzone__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M12 16V7m0 0 3.5 3.5M12 7 8.5 10.5"/>
+        <path d="M4 16.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5"/>
+      </svg>
+    </div>
+    <p class="qc-dropzone__title">Arraste e solte a planilha aqui</p>
+    <p class="qc-dropzone__hint">ou selecione um arquivo .xlsx do seu computador</p>
+    <button type="button" class="qc-btn qc-btn--secondary" data-qc-pick>Selecionar arquivo</button>
+  </div>
+
+  <div class="qc-file-preview" aria-live="polite">
+    <div class="qc-file-preview__icon" data-qc-fileext>XLSX</div>
+    <div class="qc-file-preview__meta">
+      <p class="qc-file-preview__name" data-qc-filename></p>
+      <p class="qc-file-preview__size" data-qc-filesize></p>
+    </div>
+    <button type="button"
+            class="qc-btn qc-btn--ghost qc-file-preview__remove"
+            data-qc-remove
+            aria-label="Remover arquivo">Remover</button>
+  </div>
+
+  <div class="qc-progress" aria-hidden="true">
+    <div class="qc-progress__track">
+      <div class="qc-progress__bar" data-qc-progress-bar></div>
+    </div>
+    <div class="qc-progress__label" data-qc-progress-label></div>
+  </div>
+</div>

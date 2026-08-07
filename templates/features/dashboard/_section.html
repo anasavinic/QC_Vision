@@ -1,0 +1,9 @@
+{# Dashboard section with optional chart #}
+{% from "components/charts/_chart_block.html" import chart_block %}
+
+{% macro dash_section(title, section_class='dash-section mb-4') -%}
+<section class="{{ section_class }}">
+  <h2 class="h5 mb-3">{{ title }}</h2>
+  {{ caller() }}
+</section>
+{%- endmacro %}

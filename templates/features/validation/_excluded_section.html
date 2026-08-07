@@ -1,0 +1,73 @@
+{# Dados Excluídos — limpeza only + Restaurar #}
+{% from "components/ui/_data_table.html" import data_table %}
+{% from "components/ui/_badge.html" import badge %}
+
+<section class="qc-excluded-section" id="dados-excluidos">
+  <h2 class="qc-excluded-section__title">Dados Excluídos</h2>
+  <p class="qc-excluded-section__hint">
+    Registros removidos na limpeza. Ao restaurar, o registro volta para a análise
+    e o motivo original da exclusão permanece registrado.
+  </p>
+
+  <div class="qc-stat-grid">
+    <div class="qc-metric-tile">
+      <div class="qc-metric-tile__label">Removidos (ainda fora)</div>
+      <div class="qc-metric-tile__value qc-metric-tile__value--md">{{ report.excluded_active_count | default(0) }}</div>
+    </div>
+    <div class="qc-metric-tile">
+      <div class="qc-metric-tile__label">Restaurados</div>
+      <div class="qc-metric-tile__value qc-metric-tile__value--md">{{ report.excluded_restored_count | default(0) }}</div>
+    </div>
+    <div class="qc-metric-tile">
+      <div class="qc-metric-tile__label">Quantidade válida / final</div>
+      <div class="qc-metric-tile__value qc-metric-tile__value--md">{{ report.rows_out }}</div>
+    </div>
+    <div class="qc-metric-tile">
+      <div class="qc-metric-tile__label">Total excluído (histórico)</div>
+      <div class="qc-metric-tile__value qc-metric-tile__value--md">{{ report.excluded_total_count | default(0) }}</div>
+    </div>
+  </div>
+
+  {% set excluded = report.excluded_rows or [] %}
+  {% set display_cols = excluded_display_columns if excluded_display_columns is defined else [] %}
+
+  {% call data_table(table_id='dt-excluded', page_size=20, empty_text='Nenhum registro excluído na limpeza.') %}
+    <thead>
+      <tr>
+        {% for col in display_cols %}
+        <th>{{ col }}</th>
+        {% endfor %}
+        <th>Motivo da exclusão</th>
+        <th>Status</th>
+        <th>Ação</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in excluded %}
+      <tr class="{% if item.restored %}qc-row-restored{% endif %}">
+        {% for col in display_cols %}
+        <td>{{ item.display.get(col, item.row.get(col, "")) if item.display is defined else item.row.get(col, "") }}</td>
+        {% endfor %}
+        <td>{{ item.reason }}</td>
+        <td>
+          {% if item.restored %}
+            {{ badge('Restaurado', 'success') }}
+          {% else %}
+            {{ badge('Excluído', 'warning') }}
+          {% endif %}
+        </td>
+        <td>
+          {% if item.restored %}
+            <span class="small text-muted">—</span>
+          {% else %}
+            <form method="post" action="{{ url_for('restore_excluded') }}" class="d-inline">
+              <input type="hidden" name="id" value="{{ item.id }}">
+              <button type="submit" class="qc-btn qc-btn--secondary qc-btn--sm">Restaurar</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  {% endcall %}
+</section>

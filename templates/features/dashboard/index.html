@@ -1,0 +1,36 @@
+{% extends "layouts/base.html" %}
+{% from "components/ui/_page_header.html" import page_header %}
+{% from "features/dashboard/_hub_card.html" import hub_card %}
+
+{% block title %}Dashboard — QC Vision{% endblock %}
+
+{% block content %}
+<div class="py-4">
+  {% call page_header(
+    title='Dashboards',
+    subtitle='Dados validados · ' ~ rows_total ~ ' registro(s) disponíveis para análise.'
+  ) %}
+    <a href="{{ url_for('result') }}" class="btn btn-outline-secondary">Voltar à validação</a>
+    <a href="{{ url_for('home') }}" class="btn btn-outline-primary">Novo upload</a>
+  {% endcall %}
+
+  <div class="row g-4">
+    <div class="col-md-6">
+      {{ hub_card(
+        url_for('dashboard_analistas'),
+        'Dashboard 1',
+        'Performance dos analistas',
+        'Volume analisado, pendências, tempo médio e tempo por item — com filtros por analista, tipo de QC, template e atividade.'
+      ) }}
+    </div>
+    <div class="col-md-6">
+      {{ hub_card(
+        url_for('dashboard_sites'),
+        'Dashboard 2',
+        'Análise por site',
+        'Sites com maior volume de análises/reanálises, dias distintos e analistas envolvidos.'
+      ) }}
+    </div>
+  </div>
+</div>
+{% endblock %}

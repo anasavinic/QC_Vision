@@ -1,0 +1,69 @@
+/* Button — Design System */
+
+.qc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--qc-space-2);
+  padding: 0.625rem 1.1rem;
+  border-radius: var(--qc-radius);
+  border: 1px solid transparent;
+  font-family: var(--qc-font);
+  font-size: var(--qc-fs-sm);
+  font-weight: var(--qc-fw-semibold);
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color var(--qc-duration-fast) var(--qc-ease),
+    border-color var(--qc-duration-fast) var(--qc-ease),
+    color var(--qc-duration-fast) var(--qc-ease),
+    box-shadow var(--qc-duration-fast) var(--qc-ease);
+}
+
+.qc-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.qc-btn--primary {
+  background: var(--qc-brand);
+  color: var(--qc-text-inverse);
+}
+
+.qc-btn--primary:hover:not(:disabled) {
+  background: var(--qc-brand-hover);
+  color: var(--qc-text-inverse);
+}
+
+.qc-btn--secondary {
+  background: var(--qc-surface);
+  color: var(--qc-brand);
+  border-color: var(--qc-border-strong);
+}
+
+.qc-btn--secondary:hover:not(:disabled) {
+  border-color: var(--qc-brand);
+  background: var(--qc-brand-soft);
+  color: var(--qc-brand);
+}
+
+.qc-btn--ghost {
+  background: transparent;
+  color: var(--qc-text-muted);
+  border-color: transparent;
+}
+
+.qc-btn--ghost:hover:not(:disabled) {
+  color: var(--qc-error);
+  background: var(--qc-error-soft);
+}
+
+.qc-btn--block {
+  width: 100%;
+}
+
+.qc-btn--sm {
+  padding: 0.4rem 0.75rem;
+  font-size: var(--qc-fs-xs);
+}

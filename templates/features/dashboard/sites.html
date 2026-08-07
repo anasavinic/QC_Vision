@@ -1,0 +1,55 @@
+{% extends "layouts/base.html" %}
+{% from "components/ui/_page_header.html" import page_header %}
+{% from "components/ui/_data_table.html" import data_table %}
+{% from "components/charts/_chart_block.html" import chart_block %}
+{% from "features/dashboard/_section.html" import dash_section %}
+
+{% block title %}Análise por site — QC Vision{% endblock %}
+
+{% block content %}
+<div class="py-4">
+  {% call page_header(
+    title='Análise por site',
+    breadcrumb='<a href="' ~ url_for('dashboard') ~ '">Dashboards</a> / Análise por site'
+  ) %}
+    <a href="{{ url_for('dashboard_analistas') }}" class="btn btn-outline-secondary btn-sm">Ir para Analistas</a>
+    <a href="{{ url_for('result') }}" class="btn btn-outline-secondary btn-sm">Validação</a>
+  {% endcall %}
+
+  {% set clear_url = url_for('dashboard_sites') %}
+  {% include "features/dashboard/_filters.html" %}
+
+  {% call dash_section('Top 10 sites — quantidade de análises') %}
+    {{ chart_block(charts.top_sites, 'Top 10 sites', 'chart-top-sites', 'Sem dados de site para os filtros atuais.') }}
+  {% endcall %}
+
+  {% call dash_section('Tabela detalhada por Site ID') %}
+    {% call data_table(table_id='dt-sites', page_size=25, empty_text='Nenhum site para os filtros selecionados.') %}
+      <thead>
+        <tr>
+          <th>Site ID</th>
+          <th class="text-end">Quantidade de análises</th>
+          <th class="text-end">Dias diferentes</th>
+          <th class="text-end">Quantidade no mês</th>
+          <th>Analistas envolvidos</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in sites %}
+        <tr>
+          <td>{{ row.site_id }}</td>
+          <td class="text-end">{{ row.qtd_analises }}</td>
+          <td class="text-end">{{ row.qtd_dias_diferentes }}</td>
+          <td class="text-end">{{ row.qtd_mes }}</td>
+          <td>{{ row.analistas or "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    {% endcall %}
+    <p class="small text-muted mt-2 mb-0">
+      “Quantidade no mês” reflete a frequência no período da planilha carregada
+      (sem histórico de meses nesta versão).
+    </p>
+  {% endcall %}
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{# Reusable card shell
+   Usage:
+     {% call card(title="...", subtitle="...", elevated=True) %}
+       ... body ...
+     {% endcall %}
+#}
+{% macro card(title=None, subtitle=None, elevated=False, footer=None, class_name='') -%}
+<article class="qc-card{% if elevated %} qc-card--elevated{% endif %}{% if class_name %} {{ class_name }}{% endif %}">
+  {% if title or subtitle %}
+  <header class="qc-card__header">
+    {% if title %}<h2 class="qc-card__title">{{ title }}</h2>{% endif %}
+    {% if subtitle %}<p class="qc-card__subtitle">{{ subtitle }}</p>{% endif %}
+  </header>
+  {% endif %}
+  <div class="qc-card__body">
+    {{ caller() }}
+  </div>
+  {% if footer %}
+  <footer class="qc-card__footer">{{ footer }}</footer>
+  {% endif %}
+</article>
+{%- endmacro %}

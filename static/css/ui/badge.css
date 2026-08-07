@@ -1,0 +1,36 @@
+/* Badge — Design System */
+
+.qc-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--qc-radius-full);
+  font-size: var(--qc-fs-xs);
+  font-weight: var(--qc-fw-semibold);
+  line-height: 1.4;
+}
+
+.qc-badge--neutral {
+  background: var(--qc-surface-muted);
+  color: var(--qc-text-muted);
+}
+
+.qc-badge--success {
+  background: var(--qc-success-soft);
+  color: var(--qc-success-text);
+}
+
+.qc-badge--warning {
+  background: var(--qc-warning-soft);
+  color: var(--qc-warning-text);
+}
+
+.qc-badge--error {
+  background: var(--qc-error-soft);
+  color: var(--qc-error-text);
+}
+
+.qc-badge--info {
+  background: var(--qc-info-soft);
+  color: var(--qc-info-text);
+}

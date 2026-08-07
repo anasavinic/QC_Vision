@@ -1,0 +1,10 @@
+{# Design System — Alert
+   {% call alert(variant='success', title='...') %}body{% endcall %}
+#}
+{% macro alert(variant='info', title=None, class_name='') -%}
+{# Keep Bootstrap alert classes for existing visual parity where used #}
+<div class="alert alert-{{ 'danger' if variant == 'error' else variant }} qc-alert qc-alert--{{ variant }}{% if class_name %} {{ class_name }}{% endif %}" role="alert">
+  {% if title %}<h2 class="h5 alert-heading qc-alert__title">{{ title }}</h2>{% endif %}
+  {{ caller() }}
+</div>
+{%- endmacro %}

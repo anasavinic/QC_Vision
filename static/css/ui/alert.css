@@ -1,0 +1,44 @@
+/* Alert — Design System (works alongside Bootstrap alerts) */
+
+.qc-alert {
+  border-radius: var(--qc-radius);
+  border: 1px solid var(--qc-border);
+  padding: var(--qc-space-4) var(--qc-space-5);
+  background: var(--qc-surface);
+  color: var(--qc-text);
+}
+
+.qc-alert__title {
+  margin: 0 0 var(--qc-space-2);
+  font-size: var(--qc-fs-lg);
+  font-weight: var(--qc-fw-semibold);
+}
+
+.qc-alert__body {
+  margin: 0;
+  font-size: var(--qc-fs-sm);
+}
+
+.qc-alert--success {
+  background: var(--qc-success-soft);
+  border-color: var(--qc-success-soft);
+  color: var(--qc-success-text);
+}
+
+.qc-alert--error {
+  background: var(--qc-error-soft);
+  border-color: var(--qc-error-soft);
+  color: var(--qc-error-text);
+}
+
+.qc-alert--warning {
+  background: var(--qc-warning-soft);
+  border-color: var(--qc-warning-soft);
+  color: var(--qc-warning-text);
+}
+
+.qc-alert--info {
+  background: var(--qc-info-soft);
+  border-color: var(--qc-info-soft);
+  color: var(--qc-info-text);
+}

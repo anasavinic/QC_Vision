@@ -1,0 +1,54 @@
+/* Application base — Notion-like canvas */
+
+body {
+  min-height: 100vh;
+  background: var(--qc-bg);
+  color: var(--qc-text);
+  letter-spacing: -0.01em;
+}
+
+html.qc-loading-active,
+html.qc-loading-active body {
+  overflow: hidden;
+}
+
+main.container {
+  padding-top: var(--qc-space-6);
+  padding-bottom: var(--qc-space-12);
+  max-width: 1100px;
+}
+
+.navbar {
+  box-shadow: var(--qc-shadow-sm);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.navbar.bg-dark {
+  background: #2f3437 !important;
+}
+
+.py-4 {
+  padding-top: var(--qc-space-8) !important;
+  padding-bottom: var(--qc-space-8) !important;
+}
+
+.text-muted {
+  color: var(--qc-text-muted) !important;
+}
+
+.btn {
+  border-radius: var(--qc-radius);
+}
+
+.form-control,
+.form-select {
+  border-radius: var(--qc-radius);
+  border-color: var(--qc-border);
+  background: var(--qc-surface);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--qc-brand);
+  box-shadow: 0 0 0 3px var(--qc-brand-ring);
+}

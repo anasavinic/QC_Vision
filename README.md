@@ -17,22 +17,27 @@ Estrutura principal:
 
 ```text
 /
-├── app.py                 # Aplicação Flask (ponto de entrada WSGI: app:app)
-├── cleaning.py            # Pipeline de limpeza
-├── validation.py          # Quality Gate
-├── dashboard_metrics.py   # Métricas das dashboards
-├── dashboard_charts.py    # Gráficos (PNG)
-├── columns.py             # Nomes de colunas da planilha
-├── seed_user.py           # Legado (não necessário)
-├── entrypoint.sh          # Start do container (gunicorn)
-├── templates/             # HTML
-├── static/                # CSS
-├── uploads/               # Uploads temporários
-├── Dockerfile
-├── docker-compose.yml
-├── railway.json
+├── app.py
+├── cleaning.py / validation.py / dashboard_*.py / columns.py
+├── docs/
+│   └── FRONTEND_CONVENTIONS.md   # Feature First + Design System
+├── templates/
+│   ├── layouts/                  # base, navbar, footer
+│   ├── components/
+│   │   ├── ui/                   # Design System (Card, Toast, Modal…)
+│   │   └── charts/
+│   └── features/                 # auth, upload, validation, dashboard
+├── static/
+│   ├── css/
+│   │   ├── styles/               # variables, typography, spacing, animations, base
+│   │   ├── ui/                   # CSS do Design System
+│   │   └── features/             # upload, dashboard, validation
+│   └── js/
+│       ├── constants/ utils/ services/ ui/
+│       └── features/upload/
+├── uploads/
+├── Dockerfile / docker-compose.yml / railway.json
 ├── requirements.txt
-├── .env.example
 └── README.md
 ```
 
@@ -53,6 +58,7 @@ cp .env.example .env
 | `UPLOAD_FOLDER` | Não | Pasta de uploads |
 | `QC_USERNAME` | Não | Usuário de login (padrão: `admin`) |
 | `QC_PASSWORD` | Não | Senha de login (padrão: `QCVision2026!`) |
+| `REPORT_TTL_HOURS` | Não | Idade máxima (h) dos JSON de report em disco antes da limpeza automática (padrão: 24) |
 | `WEB_CONCURRENCY` | Não | Workers do Gunicorn |
 | `GUNICORN_TIMEOUT` | Não | Timeout (s) — planilhas grandes |
 | `MAX_UPLOAD_MB` | Não | Limite de upload |

@@ -1,0 +1,16 @@
+{# Modal host — QCModal.open({ title, body, ... }) #}
+<div id="qc-modal" class="qc-modal" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="qc-modal__dialog" role="document">
+    <div class="qc-modal__header">
+      <h2 class="qc-modal__title" data-qc-modal-title></h2>
+      <button type="button" class="qc-modal__close" data-qc-modal-close aria-label="Fechar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="qc-modal__body" data-qc-modal-body></div>
+    <div class="qc-modal__footer">
+      <button type="button" class="qc-btn qc-btn--secondary" data-qc-modal-cancel>Cancelar</button>
+      <button type="button" class="qc-btn qc-btn--primary" data-qc-modal-confirm>OK</button>
+    </div>
+  </div>
+</div>

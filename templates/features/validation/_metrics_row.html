@@ -1,0 +1,41 @@
+{# Totals + Quality Gate alert counts #}
+<div class="qc-stat-grid">
+  <div class="qc-metric-tile">
+    <div class="qc-metric-tile__label">Linhas importadas</div>
+    <div class="qc-metric-tile__value">{{ report.rows_in }}</div>
+  </div>
+  <div class="qc-metric-tile">
+    <div class="qc-metric-tile__label">Quantidade final utilizada</div>
+    <div class="qc-metric-tile__value">{{ report.rows_out }}</div>
+  </div>
+  <div class="qc-metric-tile">
+    <div class="qc-metric-tile__label">Removidos (ainda fora)</div>
+    <div class="qc-metric-tile__value">{{ report.excluded_active_count | default(report.total_removed) }}</div>
+  </div>
+  <div class="qc-metric-tile">
+    <div class="qc-metric-tile__label">Restaurados</div>
+    <div class="qc-metric-tile__value">{{ report.excluded_restored_count | default(0) }}</div>
+  </div>
+</div>
+
+<h2 class="h5">Alertas de validação</h2>
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="qc-metric-tile{% if report.processing_count %} qc-metric-tile--warn{% endif %}">
+      <div class="qc-metric-tile__label">Em Processing</div>
+      <div class="qc-metric-tile__value qc-metric-tile__value--md">{{ report.processing_count }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="qc-metric-tile{% if report.tempo_below_min_count %} qc-metric-tile--warn{% endif %}">
+      <div class="qc-metric-tile__label">Tempo &lt; 1 min 30 s</div>
+      <div class="qc-metric-tile__value qc-metric-tile__value--md">{{ report.tempo_below_min_count }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="qc-metric-tile{% if report.tempo_empty_count %} qc-metric-tile--warn{% endif %}">
+      <div class="qc-metric-tile__label">Tempo vazio</div>
+      <div class="qc-metric-tile__value qc-metric-tile__value--md">{{ report.tempo_empty_count }}</div>
+    </div>
+  </div>
+</div>

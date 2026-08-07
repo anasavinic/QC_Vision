@@ -1,0 +1,37 @@
+{% extends "layouts/base.html" %}
+{% from "components/ui/_card.html" import card %}
+
+{% block title %}Início — QC Vision{% endblock %}
+
+{% block content %}
+<section class="qc-upload-page">
+  <div class="qc-upload-shell">
+    {% call card(
+      title="Upload da planilha",
+      subtitle="Envie o arquivo .xlsx com a aba BRQC Analises.",
+      elevated=True
+    ) %}
+      <form id="qc-upload-form"
+            class="qc-upload"
+            method="post"
+            action="{{ url_for('upload') }}"
+            enctype="multipart/form-data"
+            novalidate>
+        {% include "features/upload/_dropzone.html" %}
+        <p class="qc-upload__status" data-qc-status></p>
+        <button type="submit" class="qc-btn qc-btn--primary qc-btn--block" data-qc-submit disabled>
+          Processar limpeza
+        </button>
+      </form>
+    {% endcall %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/constants/upload.js') }}"></script>
+<script src="{{ url_for('static', filename='js/utils/format.js') }}"></script>
+<script src="{{ url_for('static', filename='js/utils/flashes.js') }}"></script>
+<script src="{{ url_for('static', filename='js/services/upload-api.js') }}"></script>
+<script src="{{ url_for('static', filename='js/features/upload/upload-zone.js') }}"></script>
+{% endblock %}

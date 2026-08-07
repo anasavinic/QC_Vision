@@ -1,0 +1,15 @@
+/* Form primitives — Design System */
+
+.qc-label {
+  display: block;
+  margin-bottom: var(--qc-space-2);
+  font-size: var(--qc-fs-sm);
+  font-weight: var(--qc-fw-medium);
+  color: var(--qc-text);
+}
+
+.qc-hint {
+  margin-top: var(--qc-space-2);
+  font-size: var(--qc-fs-xs);
+  color: var(--qc-text-muted);
+}

@@ -1,0 +1,164 @@
+/* DataTable — Notion-like database shell */
+
+.qc-dt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--qc-space-3);
+  width: 100%;
+}
+
+.qc-dt__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--qc-space-3);
+}
+
+.qc-dt__toolbar-meta {
+  font-size: var(--qc-fs-sm);
+  color: var(--qc-text-muted);
+}
+
+.qc-dt__search {
+  min-width: min(16rem, 100%);
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--qc-border);
+  border-radius: var(--qc-radius);
+  background: var(--qc-surface);
+  color: var(--qc-text);
+  font-size: var(--qc-fs-sm);
+}
+
+.qc-dt__search:focus {
+  outline: none;
+  border-color: var(--qc-brand);
+  box-shadow: 0 0 0 3px var(--qc-brand-ring);
+}
+
+.qc-dt__frame {
+  border: 1px solid var(--qc-border);
+  border-radius: var(--qc-radius-lg);
+  background: var(--qc-surface);
+  box-shadow: var(--qc-shadow-sm);
+  overflow: hidden;
+}
+
+.qc-dt__scroll {
+  max-height: var(--qc-table-max-height);
+  overflow: auto;
+  width: 100%;
+}
+
+.qc-dt__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 0;
+  font-size: var(--qc-fs-sm);
+  color: var(--qc-text);
+  min-width: 40rem;
+}
+
+.qc-dt__table thead th {
+  position: sticky;
+  top: 0;
+  z-index: var(--qc-z-sticky);
+  background: var(--qc-surface-muted);
+  color: var(--qc-text-muted);
+  font-weight: var(--qc-fw-medium);
+  font-size: var(--qc-fs-xs);
+  text-transform: none;
+  letter-spacing: 0;
+  text-align: left;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--qc-border);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.qc-dt__table tbody td {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--qc-border);
+  vertical-align: middle;
+  height: var(--qc-table-row-h);
+  background: var(--qc-surface);
+}
+
+.qc-dt__table tbody tr:nth-child(even) td {
+  background: var(--qc-surface-muted);
+}
+
+.qc-dt__table tbody tr:hover td {
+  background: var(--qc-surface-hover);
+}
+
+.qc-dt__table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.qc-dt__th {
+  position: relative;
+}
+
+.qc-dt__resizer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  user-select: none;
+}
+
+.qc-dt__resizer:hover,
+.qc-dt__resizer.is-active {
+  background: var(--qc-brand-soft);
+}
+
+.qc-dt__empty {
+  padding: var(--qc-space-8);
+  text-align: center;
+  color: var(--qc-text-muted);
+  font-size: var(--qc-fs-sm);
+}
+
+.qc-dt__pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--qc-space-3);
+  font-size: var(--qc-fs-sm);
+  color: var(--qc-text-muted);
+}
+
+.qc-dt__pager {
+  display: flex;
+  gap: var(--qc-space-2);
+  align-items: center;
+}
+
+.qc-dt__pager-btn {
+  border: 1px solid var(--qc-border);
+  background: var(--qc-surface);
+  color: var(--qc-text);
+  border-radius: var(--qc-radius);
+  padding: 0.35rem 0.65rem;
+  font-size: var(--qc-fs-sm);
+  cursor: pointer;
+}
+
+.qc-dt__pager-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.qc-dt__pager-btn:hover:not(:disabled) {
+  background: var(--qc-surface-muted);
+}
+
+.qc-dt__table td.text-end,
+.qc-dt__table th.text-end {
+  text-align: right;
+}

@@ -1,0 +1,15 @@
+/* Typography — applies design tokens */
+
+body {
+  font-family: var(--qc-font);
+  font-size: var(--qc-fs-md);
+  font-weight: var(--qc-fw-normal);
+  line-height: var(--qc-lh);
+  color: var(--qc-text);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: var(--qc-fw-semibold);
+  line-height: 1.3;
+  color: var(--qc-text);
+}

@@ -1,0 +1,29 @@
+{# Quality Gate status alerts #}
+{% from "components/ui/_alert.html" import alert %}
+
+{% if validation_ok %}
+{% call alert(variant='success', title='Planilha validada com sucesso') %}
+  <p class="mb-3">
+    Nenhuma inconsistência bloqueante foi encontrada. Você pode avançar para o Dashboard.
+  </p>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-success">Continuar para o Dashboard</a>
+{% endcall %}
+{% else %}
+{% call alert(variant='error', title='Planilha ainda não está pronta para análise') %}
+  <p class="mb-2">
+    Existem inconsistências que precisam ser corrigidas na plataforma
+    <strong>DataLink</strong>. Depois de corrigir, exporte uma nova planilha e
+    faça um <strong>novo upload</strong> aqui.
+  </p>
+  {% if report.blocking_reasons %}
+  <p class="mb-1 fw-semibold">Problemas encontrados:</p>
+  <ul class="mb-3">
+    {% for reason in report.blocking_reasons %}
+    <li>{{ reason }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <a href="{{ url_for('home') }}" class="btn btn-warning">Fazer novo upload</a>
+  <span class="ms-2 text-muted small">O acesso ao Dashboard permanece bloqueado.</span>
+{% endcall %}
+{% endif %}

@@ -1,0 +1,11 @@
+/* Shared animations */
+
+@keyframes qc-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes qc-progress-pulse {
+  0% { opacity: 0.65; }
+  50% { opacity: 1; }
+  100% { opacity: 0.65; }
+}

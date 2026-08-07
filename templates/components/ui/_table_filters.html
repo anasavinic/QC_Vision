@@ -1,0 +1,6 @@
+{# Optional filter slot wrapper for future use #}
+{% macro table_filters() -%}
+<div class="qc-dt__filters" data-qc-dt-filters>
+  {{ caller() }}
+</div>
+{%- endmacro %}

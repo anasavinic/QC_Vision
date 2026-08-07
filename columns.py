@@ -38,6 +38,19 @@ COL_TIPO_ATIVIDADE = "Tipo de atividade"
 COL_QTD_ACEITOS = "Qtd de itens Aceitos"
 COL_QTD_NA = "Qtd de itens N/A"
 
+# Colunas exibidas na tabela "Dados Excluídos" (nomes originais da planilha)
+EXCLUDED_DISPLAY_COLUMNS: list[str] = [
+    COL_ANALISTA_BRQC,
+    COL_TEMPLATE_NAME,
+    COL_DIA_HORARIO_ANALISE,
+    COL_TEMPO,
+    COL_SITE_ID,
+    COL_DU_CODE,
+    COL_TIPO_QC,
+    COL_WORKFLOW_STATUS,
+    COL_KA,
+]
+
 
 def find_existing_column(columns, expected: str) -> str | None:
     """

@@ -180,6 +180,19 @@ def main() -> None:
     assert r["tipo_qc_counts"].get("QC-Acceptance") == 1
     assert "Acceptance" not in r["tipo_qc_counts"]
     assert r["workflow_closed_count"] == 1
+
+    # Dados Excluídos — mesma quantidade total removida, com motivo e id
+    assert r["excluded_total_count"] == r["total_removed"] == 7
+    assert r["excluded_active_count"] == 7
+    assert r["excluded_restored_count"] == 0
+    assert len(r["excluded_rows"]) == 7
+    for item in r["excluded_rows"]:
+        assert item["id"]
+        assert item["reason"]
+        assert item["restored"] is False
+        assert "row" in item and isinstance(item["row"], dict)
+        assert "Analista BRQC" in item["display"] or "Analista BRQC" in item["row"]
+
     print("\nOK — todos os asserts passaram.")
 
 

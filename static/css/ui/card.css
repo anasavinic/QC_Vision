@@ -1,0 +1,88 @@
+/* Card + empty state — Notion soft surfaces */
+
+.qc-card {
+  background: var(--qc-surface);
+  border: 1px solid var(--qc-border);
+  border-radius: var(--qc-radius-lg);
+  box-shadow: var(--qc-shadow-sm);
+  color: var(--qc-text);
+  overflow: hidden;
+}
+
+.qc-card--elevated {
+  box-shadow: var(--qc-shadow);
+  border-color: var(--qc-border);
+}
+
+.qc-card__header {
+  padding: var(--qc-space-6) var(--qc-space-8) 0;
+}
+
+.qc-card__title {
+  margin: 0;
+  font-size: var(--qc-fs-xl);
+  font-weight: var(--qc-fw-semibold);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.qc-card__subtitle {
+  margin: var(--qc-space-2) 0 0;
+  color: var(--qc-text-muted);
+  font-size: var(--qc-fs-sm);
+}
+
+.qc-card__body {
+  padding: var(--qc-space-6) var(--qc-space-8) var(--qc-space-8);
+}
+
+.qc-card__footer {
+  padding: 0 var(--qc-space-8) var(--qc-space-8);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qc-space-3);
+  align-items: center;
+}
+
+.qc-empty {
+  text-align: center;
+  padding: var(--qc-space-10) var(--qc-space-4);
+  color: var(--qc-text-muted);
+}
+
+.qc-empty__icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: 0 auto var(--qc-space-4);
+  border-radius: var(--qc-radius-full);
+  background: var(--qc-brand-soft);
+  color: var(--qc-brand);
+  display: grid;
+  place-items: center;
+}
+
+.qc-empty__icon svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.qc-empty__title {
+  margin: 0 0 var(--qc-space-2);
+  color: var(--qc-text);
+  font-size: var(--qc-fs-lg);
+  font-weight: var(--qc-fw-semibold);
+}
+
+.qc-empty__text {
+  margin: 0 auto;
+  max-width: 28rem;
+  font-size: var(--qc-fs-sm);
+}
+
+.qc-empty__actions {
+  margin-top: var(--qc-space-5);
+  display: flex;
+  justify-content: center;
+  gap: var(--qc-space-3);
+  flex-wrap: wrap;
+}

@@ -1,0 +1,21 @@
+{% extends "layouts/base.html" %}
+{% from "components/ui/_page_header.html" import page_header %}
+
+{% block title %}Validação — QC Vision{% endblock %}
+
+{% block content %}
+<div class="py-4">
+  {% call page_header(title='Limpeza e validação', subtitle='Etapa 2 — Quality Gate antes do Dashboard.') %}
+    <a href="#dados-excluidos" class="btn btn-outline-secondary">Dados Excluídos</a>
+    <a href="{{ url_for('home') }}" class="btn btn-outline-secondary">Novo upload</a>
+    {% if has_download %}
+    <a href="{{ url_for('download') }}" class="btn btn-outline-primary">Baixar planilha limpa</a>
+    {% endif %}
+  {% endcall %}
+
+  {% include "features/validation/_gate_status.html" %}
+  {% include "features/validation/_metrics_row.html" %}
+  {% include "features/validation/_alert_details.html" %}
+  {% include "features/validation/_excluded_section.html" %}
+</div>
+{% endblock %}

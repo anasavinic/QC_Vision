@@ -1,0 +1,45 @@
+/* Page header — Design System */
+
+.qc-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--qc-space-3);
+  margin-bottom: var(--qc-space-4);
+}
+
+.qc-page-header__breadcrumb {
+  margin: 0 0 var(--qc-space-1);
+  font-size: var(--qc-fs-sm);
+  color: var(--qc-text-muted);
+}
+
+.qc-page-header__breadcrumb a {
+  color: var(--qc-brand);
+  text-decoration: none;
+}
+
+.qc-page-header__breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.qc-page-header__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: var(--qc-fw-semibold);
+  line-height: 1.3;
+}
+
+.qc-page-header__subtitle {
+  margin: var(--qc-space-1) 0 0;
+  color: var(--qc-text-muted);
+  font-size: var(--qc-fs-sm);
+}
+
+.qc-page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qc-space-2);
+  align-items: center;
+}

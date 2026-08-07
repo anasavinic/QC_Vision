@@ -1,0 +1,24 @@
+{# Design System — TableContainer
+   {% call table_container(title=None, section_class='dash-section mb-4', table_class='table table-sm table-bordered bg-white align-middle dash-table') %}
+     <thead>...</thead><tbody>...</tbody>
+   {% endcall %}
+#}
+{% macro table_container(title=None, section_class='mb-4', table_class='table table-sm table-bordered bg-white align-middle', thead_class='table-light', footnote=None) -%}
+{% if title %}
+<section class="{{ section_class }}">
+  <h2 class="h5 mb-3">{{ title }}</h2>
+  <div class="table-responsive">
+    <table class="{{ table_class }}">
+      {{ caller() }}
+    </table>
+  </div>
+  {% if footnote %}<p class="small text-muted mt-2 mb-0">{{ footnote }}</p>{% endif %}
+</section>
+{% else %}
+<div class="table-responsive {{ section_class }}">
+  <table class="{{ table_class }}">
+    {{ caller() }}
+  </table>
+</div>
+{% endif %}
+{%- endmacro %}

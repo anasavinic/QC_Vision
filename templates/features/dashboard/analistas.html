@@ -1,0 +1,110 @@
+{% extends "layouts/base.html" %}
+{% from "components/ui/_page_header.html" import page_header %}
+{% from "components/ui/_data_table.html" import data_table %}
+{% from "components/charts/_chart_block.html" import chart_block %}
+{% from "features/dashboard/_section.html" import dash_section %}
+
+{% block title %}Performance dos analistas — QC Vision{% endblock %}
+
+{% block content %}
+<div class="py-4">
+  {% call page_header(
+    title='Performance dos analistas',
+    breadcrumb='<a href="' ~ url_for('dashboard') ~ '">Dashboards</a> / Performance dos analistas'
+  ) %}
+    <a href="{{ url_for('dashboard_sites') }}" class="btn btn-outline-secondary btn-sm">Ir para Sites</a>
+    <a href="{{ url_for('result') }}" class="btn btn-outline-secondary btn-sm">Validação</a>
+  {% endcall %}
+
+  {% set clear_url = url_for('dashboard_analistas') %}
+  {% include "features/dashboard/_filters.html" %}
+
+  {% call dash_section('Ranking — Top 10 por média de itens analisados') %}
+    {{ chart_block(charts.ranking, 'Ranking dos analistas', 'chart-ranking-analistas', 'Sem dados para o ranking com os filtros atuais.') }}
+  {% endcall %}
+
+  {% call dash_section('Tabela detalhada') %}
+    {% call data_table(table_id='dt-analistas-detalhe', page_size=25, empty_text='Nenhum registro para os filtros selecionados.') %}
+      <thead>
+        <tr>
+          <th>Analista BRQC</th>
+          <th>Tipo de QC</th>
+          <th>Template Name</th>
+          <th>Tipo de atividade</th>
+          <th class="text-end">Média de pendências</th>
+          <th class="text-end">Média de itens</th>
+          <th class="text-end">Tempo médio (min)</th>
+          <th class="text-end">Tempo por item (min)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in detalhado %}
+        <tr>
+          <td>{{ row.analista }}</td>
+          <td>{{ row.tipo_qc }}</td>
+          <td>{{ row.nome_template }}</td>
+          <td>{{ row.tipo_atividade }}</td>
+          <td class="text-end">{{ row.media_pendencias if row.media_pendencias is not none else "—" }}</td>
+          <td class="text-end">{{ row.media_itens if row.media_itens is not none else "—" }}</td>
+          <td class="text-end">{{ row.tempo_medio if row.tempo_medio is not none else "—" }}</td>
+          <td class="text-end">{{ row.tempo_por_item if row.tempo_por_item is not none else "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    {% endcall %}
+  {% endcall %}
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      {% call dash_section('Templates mais utilizados', 'dash-section h-100') %}
+        {% if charts.templates %}
+        <div class="dash-chart-wrap mb-3">
+          <img src="{{ charts.templates }}" alt="Distribuição de templates" class="dash-chart-img" id="chart-templates">
+        </div>
+        {% endif %}
+        {% call data_table(table_id='dt-templates', page_size=15, empty_text='Sem dados de template.') %}
+          <thead>
+            <tr>
+              <th>Template Name</th>
+              <th class="text-end">Quantidade</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in templates %}
+            <tr>
+              <td>{{ row.nome_template }}</td>
+              <td class="text-end">{{ row.quantidade }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        {% endcall %}
+      {% endcall %}
+    </div>
+    <div class="col-lg-5">
+      {% call dash_section('Distribuição por tipo de atividade', 'dash-section h-100') %}
+        {% if charts.atividades %}
+        <div class="dash-chart-wrap mb-3">
+          <img src="{{ charts.atividades }}" alt="Distribuição por atividade" class="dash-chart-img" id="chart-atividades">
+        </div>
+        {% endif %}
+        {% call data_table(table_id='dt-atividades', page_size=15, empty_text='Sem dados de atividade.') %}
+          <thead>
+            <tr>
+              <th>Tipo de atividade</th>
+              <th class="text-end">Ocorrências</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in atividades %}
+            <tr>
+              <td>{{ row.tipo_atividade }}</td>
+              <td class="text-end">{{ row.quantidade }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        {% endcall %}
+      {% endcall %}
+    </div>
+  </div>
+</div>
+{% endblock %}

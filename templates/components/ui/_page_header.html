@@ -1,0 +1,17 @@
+{# Design System — PageHeader
+   {% call page_header(title='...', subtitle='...', breadcrumb=None) %}
+     actions...
+   {% endcall %}
+#}
+{% macro page_header(title, subtitle=None, breadcrumb=None) -%}
+<header class="qc-page-header">
+  <div>
+    {% if breadcrumb %}<p class="qc-page-header__breadcrumb dash-breadcrumb mb-1">{{ breadcrumb|safe }}</p>{% endif %}
+    <h1 class="qc-page-header__title h3 mb-0">{{ title }}</h1>
+    {% if subtitle %}<p class="qc-page-header__subtitle mb-0 text-muted">{{ subtitle }}</p>{% endif %}
+  </div>
+  <div class="qc-page-header__actions">
+    {{ caller() }}
+  </div>
+</header>
+{%- endmacro %}
